@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { qualifications } from '../src/data/qualifications.js'
+import { marketingTheme1Original } from '../src/data/marketingTheme1Original.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -55,7 +56,19 @@ const questionFiles = [
     .map((name) => `src/${name}`),
 ]
 
-const questionIds = []
+const questionIds = marketingTheme1Original.map((question) => question.id)
+for (const question of marketingTheme1Original) {
+  const qualification = qualificationById.get(question.qualificationId)
+  if (!qualification?.resources.some((resource) => resource.id === question.sourceId)) {
+    fail(`${question.id}: unknown qualification/source`)
+  }
+  if (!qualification?.categories.some((category) => category.id === question.categoryId)) {
+    fail(`${question.id}: unknown category`)
+  }
+  if (!Number.isInteger(question.correctIndex) || question.correctIndex < 0 || question.correctIndex >= question.choices.length) {
+    fail(`${question.id}: invalid correctIndex`)
+  }
+}
 for (const relativePath of questionFiles) {
   const source = fs.readFileSync(absolute(relativePath), 'utf8')
 
