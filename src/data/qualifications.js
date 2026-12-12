@@ -19,7 +19,7 @@ export const qualifications = [
         id: 'marketing-original',
         type: 'workbook',
         label: 'QUALIFYオリジナル',
-        description: 'テーマ①の知識を事例・分類・比較で確認する独自問題（公式問題ではありません）',
+        description: 'テーマ①・②の知識を事例・分類・比較で確認する独自問題（公式問題ではありません）',
       },
     ],
     categories: [

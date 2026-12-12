@@ -22,6 +22,13 @@ export const marketingConcepts = {
   'four-cs': ['customer-solution', 'customer-cost', 'convenience', 'communication', 'mapping'],
   'marketing-management': ['target-fit', 'mix-consistency'],
   'environment-analysis': ['macro-vs-market', 'political', 'economic', 'social', 'technological', 'competition-substitutes'],
+  'five-forces': ['framework-elements', 'rivalry', 'new-entrants', 'substitutes', 'buyer-power', 'supplier-power'],
+  swot: ['strength', 'weakness', 'opportunity', 'threat', 'internal-external', 'cross-swot'],
+  'ansoff-matrix': ['matrix-structure', 'market-penetration', 'product-development', 'market-development', 'diversification'],
+  ppm: ['classification', 'star', 'question-mark', 'cash-cow', 'dog', 'axes', 'cash-allocation'],
+  'generic-strategies': ['cost-leadership', 'differentiation', 'focus', 'cost-focus', 'differentiation-focus', 'stuck-in-the-middle'],
+  'market-position-strategy': ['role-strategy-mapping', 'leader', 'challenger', 'follower', 'nicher'],
+  'business-definition': ['marketing-myopia', 'marketing-hyperopia', 'customer-value'],
 }
 
 const legacyTheme1 = {
@@ -37,10 +44,21 @@ const legacyTheme1 = {
   'marketing-theme-1-010': ['environment-analysis', 'macro-vs-market'],
 }
 
+// Broad matching questions keep a broad primary classification; tags record
+// their individual topics without pretending each topic was tested separately.
+const legacyTheme2 = {
+  'marketing-theme-2-011': ['five-forces', 'framework-elements', ['five-forces', 'rivalry', 'new-entrants', 'substitutes', 'buyer-power', 'supplier-power']],
+  'marketing-theme-2-012': ['swot', 'threat', ['swot', 'threat', 'internal-external']],
+  'marketing-theme-2-013': ['ansoff-matrix', 'matrix-structure', ['ansoff-matrix', 'market-penetration', 'product-development', 'market-development', 'diversification']],
+  'marketing-theme-2-014': ['ppm', 'classification', ['ppm', 'question-mark', 'cash-cow', 'dog']],
+  'marketing-theme-2-015': ['generic-strategies', 'cost-leadership', ['generic-strategies', 'cost-leadership', 'differentiation', 'focus']],
+  'marketing-theme-2-016': ['market-position-strategy', 'role-strategy-mapping', ['market-position-strategy', 'leader', 'challenger', 'follower', 'nicher']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
-  const [concept = null, subConcept = null] = legacyTheme1[question.id] ?? []
+  const [concept = null, subConcept = null] = legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
@@ -55,7 +73,7 @@ export function withMarketingMetadata(question) {
       section: domain?.section ?? null,
       concept,
       subConcept,
-      tags: ['segmentation', 'targeting', 'positioning'].includes(concept) ? ['stp', concept] : [],
+      tags: legacyTheme2[question.id]?.[2] ?? (['segmentation', 'targeting', 'positioning'].includes(concept) ? ['stp', concept] : []),
       // null means unassessed; do not invent difficulty/concept for other themes.
       difficulty: null,
       ...existing,

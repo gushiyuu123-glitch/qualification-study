@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { qualifications } from '../src/data/qualifications.js'
 import { marketingTheme1Original } from '../src/data/marketingTheme1Original.js'
+import { marketingTheme2Original } from '../src/data/marketingTheme2Original.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -56,8 +57,9 @@ const questionFiles = [
     .map((name) => `src/${name}`),
 ]
 
-const questionIds = marketingTheme1Original.map((question) => question.id)
-for (const question of marketingTheme1Original) {
+const marketingOriginals = [...marketingTheme1Original, ...marketingTheme2Original]
+const questionIds = marketingOriginals.map((question) => question.id)
+for (const question of marketingOriginals) {
   const qualification = qualificationById.get(question.qualificationId)
   if (!qualification?.resources.some((resource) => resource.id === question.sourceId)) {
     fail(`${question.id}: unknown qualification/source`)
