@@ -1,5 +1,6 @@
 import { qualifications } from './data/qualifications'
 import { questions } from './data/questions'
+import { withMarketingMetadata } from './data/marketingTaxonomy.js'
 
 const THEME6_LABEL = 'テーマ⑥ 価格戦略'
 
@@ -165,7 +166,7 @@ const theme6Questions = [
 
 const registeredTheme6Ids = new Set(questions.map((question) => question.id))
 theme6Questions.forEach((question) => {
-  if (!registeredTheme6Ids.has(question.id)) questions.push(question)
+  if (!registeredTheme6Ids.has(question.id)) questions.push(withMarketingMetadata(question))
 })
 
 const theme6Content = {

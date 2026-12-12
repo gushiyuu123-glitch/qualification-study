@@ -26,6 +26,27 @@ export function shuffle(items) {
   return copied
 }
 
+// Opt in only for independently authored, position-independent marketing items.
+// Persist the original index so old records/backups keep their meaning.
+export function prepareQuestion(question) {
+  if (
+    question.qualificationId !== 'marketing' ||
+    question.shuffleChoices !== true ||
+    question.choiceOrder
+  ) return question
+  const choiceOrder = shuffle(question.choices.map((_, index) => index))
+  return {
+    ...question,
+    choices: choiceOrder.map((index) => question.choices[index]),
+    correctIndex: choiceOrder.indexOf(question.correctIndex),
+    choiceOrder,
+  }
+}
+
+export function originalAnswerIndex(question, displayedIndex) {
+  return question.choiceOrder?.[displayedIndex] ?? displayedIndex
+}
+
 function mistakeWeight(record) {
   const reasonCount = Object.values(record.reasons ?? {}).reduce(
     (sum, count) => sum + Number(count ?? 0),
@@ -228,7 +249,7 @@ export function createQuizSession(questions, studyData, config) {
     candidates = shuffle(filtered)
   }
 
-  return candidates.slice(0, limit)
+  return candidates.slice(0, limit).map(prepareQuestion)
 }
 
 export function summarizeStudyData(studyData, questions) {

@@ -8,6 +8,8 @@ import { questions } from './data/questions'
 import {
   createQuizSession,
   getWeakQuestions,
+  originalAnswerIndex,
+  prepareQuestion,
   quizModes,
   summarizeStudyData,
 } from './lib/quizEngine'
@@ -179,7 +181,7 @@ function App() {
       qualificationId: question.qualificationId,
       count: 1,
     })
-    setQuizSession([question])
+    setQuizSession([prepareQuestion(question)])
     setQuizIndex(0)
     setSelectedAnswer(null)
     setSessionResults([])
@@ -229,7 +231,7 @@ function App() {
       recordAnswer(
         current,
         currentQuestion.id,
-        answerIndex,
+        originalAnswerIndex(currentQuestion, answerIndex),
         isCorrect,
       ),
     )

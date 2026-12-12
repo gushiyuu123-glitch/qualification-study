@@ -1,4 +1,6 @@
 import { qualifications } from './qualifications'
+import { marketingTheme1Original } from './marketingTheme1Original.js'
+import { withMarketingMetadata } from './marketingTaxonomy.js'
 
 const theme2Category = qualifications
   .find((qualification) => qualification.id === 'marketing')
@@ -49,6 +51,7 @@ const strategicSource = {
 }
 
 export const questions = [
+  ...marketingTheme1Original,
   {
     ...source,
     id: 'marketing-theme-1-001',
@@ -330,7 +333,7 @@ export const questions = [
     caution:
       '立場の順番と戦略を固定する。リーダー＝総市場規模の拡大、チャレンジャー＝差別化、フォロワー＝模倣、ニッチャー＝集中。',
   },
-]
+].map(withMarketingMetadata)
 
 export function getQuestionsByQualification(qualificationId) {
   return questions.filter(

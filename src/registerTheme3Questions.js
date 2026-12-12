@@ -1,5 +1,6 @@
 import { qualifications } from './data/qualifications'
 import { questions } from './data/questions'
+import { withMarketingMetadata } from './data/marketingTaxonomy.js'
 
 const category = qualifications
   .find((qualification) => qualification.id === 'marketing')
@@ -156,7 +157,7 @@ const theme3Questions = [
 const registeredIds = new Set(questions.map((question) => question.id))
 
 theme3Questions.forEach((question) => {
-  if (!registeredIds.has(question.id)) questions.push(question)
+  if (!registeredIds.has(question.id)) questions.push(withMarketingMetadata(question))
 })
 
 const THEME4_LABEL = 'テーマ④ 消費者行動'
@@ -404,7 +405,7 @@ const theme4Questions = [
 
 const allRegisteredIds = new Set(questions.map((question) => question.id))
 theme4Questions.forEach((question) => {
-  if (!allRegisteredIds.has(question.id)) questions.push(question)
+  if (!allRegisteredIds.has(question.id)) questions.push(withMarketingMetadata(question))
 })
 
 const THEME4_FOCUS_TERMS = {

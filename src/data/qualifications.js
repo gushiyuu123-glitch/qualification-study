@@ -15,6 +15,12 @@ export const qualifications = [
         label: '公式問題集',
         description: '2026年-2027年度版の内容をテーマ別に整理',
       },
+      {
+        id: 'marketing-original',
+        type: 'workbook',
+        label: 'QUALIFYオリジナル',
+        description: 'テーマ①の知識を事例・分類・比較で確認する独自問題（公式問題ではありません）',
+      },
     ],
     categories: [
       {

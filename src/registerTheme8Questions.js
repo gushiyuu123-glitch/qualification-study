@@ -1,5 +1,6 @@
 import { qualifications } from './data/qualifications'
 import { questions } from './data/questions'
+import { withMarketingMetadata } from './data/marketingTaxonomy.js'
 
 const THEME8_LABEL = 'テーマ⑧ チャネル戦略'
 
@@ -235,7 +236,7 @@ const theme8Questions = [
 
 const registeredTheme8Ids = new Set(questions.map((question) => question.id))
 theme8Questions.forEach((question) => {
-  if (!registeredTheme8Ids.has(question.id)) questions.push(question)
+  if (!registeredTheme8Ids.has(question.id)) questions.push(withMarketingMetadata(question))
 })
 
 const theme8Content = {
