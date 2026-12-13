@@ -4,6 +4,7 @@ import { marketingTheme2Original } from './marketingTheme2Original.js'
 import { marketingTheme3Original } from './marketingTheme3Original.js'
 import { marketingTheme4Original } from './marketingTheme4Original.js'
 import { marketingTheme5Original } from './marketingTheme5Original.js'
+import { marketingTheme6Original } from './marketingTheme6Original.js'
 import { withMarketingMetadata } from './marketingTaxonomy.js'
 
 const theme2Category = qualifications
@@ -60,6 +61,7 @@ export const questions = [
   ...marketingTheme3Original,
   ...marketingTheme4Original,
   ...marketingTheme5Original,
+  ...marketingTheme6Original,
   {
     ...source,
     id: 'marketing-theme-1-001',

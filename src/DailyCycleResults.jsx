@@ -48,6 +48,14 @@ const labels = {
   'style-fad': 'スタイル・ファッド',
   'brand-identity-equity': 'ブランド・アイデンティティとエクイティ',
   'innovation-diffusion': 'イノベーション普及理論',
+  'price-characteristics': '価格の特徴',
+  'launch-pricing': '新製品の価格戦略',
+  'competitive-position-pricing': '競争地位別の価格方針',
+  'cost-and-network-effects': 'コストとネットワークの効果',
+  'price-elasticity': '価格弾力性',
+  'consumer-price-roles': '消費者から見た価格の役割',
+  'pricing-methods': '価格設定の手法',
+  'pricing-tactics': '心理的価格と製品ライン価格',
 }
 
 function MissedTopics({ heading, items }) {

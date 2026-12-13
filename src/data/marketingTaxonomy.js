@@ -58,6 +58,14 @@ export const marketingConcepts = {
   'style-fad': ['style', 'fad', 'planned-obsolescence'],
   'brand-identity-equity': ['brand-identity', 'brand-equity', 'functional-value', 'emotional-value', 'brand-awareness', 'perceived-quality', 'brand-association', 'brand-loyalty', 'bi-be-relationship'],
   'innovation-diffusion': ['innovators', 'early-adopters', 'early-majority', 'late-majority', 'laggards', 'opinion-leader', 'chasm', 'sixteen-percent-rule', 'adopter-percentages'],
+  'price-characteristics': ['revenue', 'marketing-mix-interaction', 'volume-and-unit-cost', 'demand-response'],
+  'launch-pricing': ['penetration-pricing', 'skimming-pricing', 'launch-pricing-comparison'],
+  'competitive-position-pricing': ['leader-pricing', 'challenger-pricing', 'nicher-pricing', 'follower-pricing', 'position-comparison'],
+  'cost-and-network-effects': ['experience-effect', 'network-externality', 'economies-of-scope', 'economies-of-scale', 'effect-comparison'],
+  'price-elasticity': ['elasticity-calculation', 'elastic', 'inelastic', 'cross-elasticity', 'absolute-value'],
+  'consumer-price-roles': ['sacrifice', 'quality-signal', 'symbolic-value', 'role-comparison'],
+  'pricing-methods': ['cost-plus', 'break-even', 'conjoint-analysis', 'internal-reference-price'],
+  'pricing-tactics': ['prestige-pricing', 'odd-pricing', 'price-lining', 'customary-pricing', 'captive-pricing', 'bundle-pricing'],
 }
 
 const legacyTheme1 = {
@@ -121,12 +129,22 @@ const legacyTheme5 = {
   'marketing-theme-5-044': ['innovation-diffusion', 'early-majority', ['innovation-diffusion', 'innovators', 'early-adopters', 'early-majority', 'late-majority', 'laggards', 'opinion-leader']],
 }
 
+const legacyTheme6 = {
+  'marketing-theme-6-045': ['price-characteristics', 'volume-and-unit-cost', ['price-characteristics', 'revenue', 'marketing-mix-interaction', 'volume-and-unit-cost', 'demand-response']],
+  'marketing-theme-6-046': ['launch-pricing', 'launch-pricing-comparison', ['launch-pricing', 'penetration-pricing', 'skimming-pricing', 'launch-pricing-comparison']],
+  'marketing-theme-6-047': ['competitive-position-pricing', 'challenger-pricing', ['competitive-position-pricing', 'leader-pricing', 'challenger-pricing', 'nicher-pricing', 'follower-pricing', 'position-comparison']],
+  'marketing-theme-6-048': ['cost-and-network-effects', 'economies-of-scale', ['cost-and-network-effects', 'experience-effect', 'network-externality', 'economies-of-scope', 'economies-of-scale', 'effect-comparison']],
+  'marketing-theme-6-049': ['price-elasticity', 'absolute-value', ['price-elasticity', 'elasticity-calculation', 'elastic', 'inelastic', 'cross-elasticity', 'absolute-value']],
+  'marketing-theme-6-050': ['consumer-price-roles', 'role-comparison', ['consumer-price-roles', 'sacrifice', 'quality-signal', 'symbolic-value', 'role-comparison']],
+  'marketing-theme-6-051': ['pricing-methods', 'break-even', ['pricing-methods', 'cost-plus', 'break-even', 'conjoint-analysis', 'internal-reference-price']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
     legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id]
-    ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? []
+    ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? legacyTheme6[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
