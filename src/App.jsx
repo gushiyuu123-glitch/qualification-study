@@ -6,6 +6,7 @@ import {
 } from './data/qualifications'
 import { questions } from './data/questions'
 import DailyCycleResults from './DailyCycleResults'
+import MarketingGlossary from './MarketingGlossary.jsx'
 import MarketingMockExam, { MockExamTimer } from './MarketingMockExam.jsx'
 import MarketingStudyCycles from './MarketingStudyCycles.jsx'
 import QuizQuestion from './QuizQuestion.jsx'
@@ -40,6 +41,7 @@ const views = {
   resource: 'resource',
   quiz: 'quiz',
   mockExam: 'mockExam',
+  glossary: 'glossary',
   weakness: 'weakness',
   records: 'records',
 }
@@ -143,6 +145,11 @@ function App() {
     scrollTop()
   }
 
+  const openGlossary = () => {
+    setView(views.glossary)
+    scrollTop()
+  }
+
   const openQuizSetup = (overrides = {}) => {
     if (!selectedQualification) return
 
@@ -215,7 +222,7 @@ function App() {
   }
 
   const goBack = () => {
-    if (view === views.resource || view === views.quiz || view === views.mockExam) {
+    if ([views.resource, views.quiz, views.mockExam, views.glossary].includes(view)) {
       if (view === views.mockExam) mock.clearResult()
       setView(views.qualification)
       setResourceId(null)
@@ -333,6 +340,7 @@ function App() {
             studyData={studyData}
             onOpenResource={openResource}
             onOpenQuiz={openQuizSetup}
+            onOpenGlossary={openGlossary}
             onStartStudyCycle={startStudyCycle}
             onOpenMockExam={openMockExam}
             mockStatus={mock.attempt?.status}
@@ -390,6 +398,10 @@ function App() {
             }}
             onBack={goBack}
           />
+        )}
+
+        {view === views.glossary && selectedQualification?.id === 'marketing' && (
+          <MarketingGlossary questions={selectedQuestions} qualification={selectedQualification} />
         )}
 
         {view === views.weakness && (
@@ -510,6 +522,7 @@ function QualificationView({
   studyData,
   onOpenResource,
   onOpenQuiz,
+  onOpenGlossary,
   onStartStudyCycle,
   onOpenMockExam,
   mockStatus,
@@ -535,6 +548,13 @@ function QualificationView({
 
       {qualification.id === 'marketing' ? (
         <div className="marketing-practice-actions">
+          <button className="secondary-action marketing-glossary-entry" type="button" onClick={onOpenGlossary}>
+            <span>
+              用語・単語を理解する
+              <small>専門用語を普通の言葉で理解する</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
           <MarketingStudyCycles questions={qualificationQuestions} studyData={studyData} onStart={onStartStudyCycle} />
           <button className="secondary-action mock-exam-entry" type="button" onClick={onOpenMockExam}>
             <span>
