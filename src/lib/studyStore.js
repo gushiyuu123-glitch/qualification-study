@@ -83,8 +83,7 @@ export function getReviewIntervalDays(record) {
   return 3
 }
 
-export function getReviewDueAt(record) {
-  const intervalDays = getReviewIntervalDays(record)
+export function getReviewDueAt(record, intervalDays = getReviewIntervalDays(record)) {
   if (intervalDays === null) return null
 
   const answeredAt = new Date(record.lastAnsweredAt)
@@ -93,8 +92,8 @@ export function getReviewDueAt(record) {
   return new Date(answeredAt.getTime() + intervalDays * DAY_MS)
 }
 
-export function isReviewDue(record, now = new Date()) {
-  const dueAt = getReviewDueAt(record)
+export function isReviewDue(record, now = new Date(), intervalDays) {
+  const dueAt = getReviewDueAt(record, intervalDays)
   if (!dueAt) return false
   return dueAt.getTime() <= now.getTime()
 }
