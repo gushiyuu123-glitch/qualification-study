@@ -7,6 +7,7 @@ import { marketingTheme2Original } from '../src/data/marketingTheme2Original.js'
 import { marketingTheme3Original } from '../src/data/marketingTheme3Original.js'
 import { marketingTheme4Original } from '../src/data/marketingTheme4Original.js'
 import { marketingTheme5Original } from '../src/data/marketingTheme5Original.js'
+import { marketingTheme6Original } from '../src/data/marketingTheme6Original.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -66,6 +67,7 @@ const marketingOriginals = [
   ...marketingTheme3Original,
   ...marketingTheme4Original,
   ...marketingTheme5Original,
+  ...marketingTheme6Original,
 ]
 const questionIds = marketingOriginals.map((question) => question.id)
 for (const question of marketingOriginals) {
