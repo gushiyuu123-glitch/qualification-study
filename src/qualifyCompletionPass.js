@@ -58,64 +58,6 @@ function currentQualificationId() {
   return value && value !== 'home' ? value : null
 }
 
-function progressBar(value) {
-  return `<span class="qualify-completion-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, value))}%"></i></span>`
-}
-
-function enhanceHome() {
-  const shell = document.querySelector('.app-shell[data-qualification="home"]')
-  const screen = shell?.querySelector('.screen')
-  if (!screen || screen.querySelector('.qualify-completion-overview')) return
-
-  const data = loadStudyData()
-  const section = document.createElement('section')
-  section.className = 'qualify-completion-overview section-block'
-
-  const rows = qualifications
-    .map((qualification) => {
-      const list = qualificationQuestions(qualification.id)
-      const stats = statsFor(list, data)
-      const status =
-        list.length === 0
-          ? '教材登録待ち'
-          : stats.attemptedQuestions === 0
-            ? '未着手'
-            : stats.coverage === 100
-              ? '一周済み'
-              : `${stats.coverage}%消化`
-
-      return `
-        <article class="qualify-completion-row">
-          <div class="qualify-completion-copy">
-            <span>${escapeHtml(qualification.code)}</span>
-            <strong>${escapeHtml(qualification.name)}</strong>
-            <small>${list.length > 0 ? `${list.length}問 / ${status}` : status}</small>
-          </div>
-          <div class="qualify-completion-metrics">
-            <div><strong>${stats.accuracy ?? '—'}${stats.accuracy === null ? '' : '%'}</strong><span>正答率</span></div>
-            <div><strong>${stats.weakQuestions}</strong><span>弱点</span></div>
-          </div>
-          ${progressBar(stats.coverage)}
-        </article>
-      `
-    })
-    .join('')
-
-  section.innerHTML = `
-    <div class="section-heading qualify-completion-heading">
-      <div>
-        <h2>学習の現在地</h2>
-        <p>問題数ではなく、どこまで触れたか・どこで落ちたかを見る。</p>
-      </div>
-      <span>PROGRESS</span>
-    </div>
-    <div class="qualify-completion-list">${rows}</div>
-  `
-
-  const summary = screen.querySelector('.summary-strip')
-  summary?.insertAdjacentElement('afterend', section)
-}
-
 function enhanceResourceRows() {
   const qualificationId = currentQualificationId()
   if (!qualificationId) return
@@ -306,7 +248,6 @@ function enhanceAnswerPanel() {
 }
 
 function enhance() {
-  enhanceHome()
   enhanceResourceRows()
   enhanceWeaknessScreen()
   enhanceActiveQuestion()
