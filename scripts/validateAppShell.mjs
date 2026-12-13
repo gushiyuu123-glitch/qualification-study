@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { qualifications } from '../src/data/qualifications.js'
 import { marketingTheme1Original } from '../src/data/marketingTheme1Original.js'
 import { marketingTheme2Original } from '../src/data/marketingTheme2Original.js'
+import { marketingTheme3Original } from '../src/data/marketingTheme3Original.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -57,7 +58,7 @@ const questionFiles = [
     .map((name) => `src/${name}`),
 ]
 
-const marketingOriginals = [...marketingTheme1Original, ...marketingTheme2Original]
+const marketingOriginals = [...marketingTheme1Original, ...marketingTheme2Original, ...marketingTheme3Original]
 const questionIds = marketingOriginals.map((question) => question.id)
 for (const question of marketingOriginals) {
   const qualification = qualificationById.get(question.qualificationId)

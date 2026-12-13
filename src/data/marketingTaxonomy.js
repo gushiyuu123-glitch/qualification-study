@@ -29,6 +29,13 @@ export const marketingConcepts = {
   'generic-strategies': ['cost-leadership', 'differentiation', 'focus', 'cost-focus', 'differentiation-focus', 'stuck-in-the-middle'],
   'market-position-strategy': ['role-strategy-mapping', 'leader', 'challenger', 'follower', 'nicher'],
   'business-definition': ['marketing-myopia', 'marketing-hyperopia', 'customer-value'],
+  'research-process': ['decision-support', 'problem-definition', 'research-design', 'data-collection-design', 'measurement-analysis', 'reporting'],
+  'research-design': ['exploratory', 'descriptive', 'causal'],
+  'exploratory-methods': ['literature-search', 'experience-survey', 'group-interview', 'case-analysis'],
+  'data-collection': ['primary-data', 'secondary-data', 'population', 'sample', 'sampling', 'random-sampling', 'communication-method', 'observation-method'],
+  'measurement-scales': ['nominal', 'ordinal', 'interval', 'ratio', 'operations'],
+  'hypothesis-testing': ['null-hypothesis', 'significance-level'],
+  'statistical-analysis': ['chi-square', 'correlation', 't-test', 'anova', 'regression', 'factor-analysis', 'cluster-analysis', 'mean-comparison'],
 }
 
 const legacyTheme1 = {
@@ -55,10 +62,20 @@ const legacyTheme2 = {
   'marketing-theme-2-016': ['market-position-strategy', 'role-strategy-mapping', ['market-position-strategy', 'leader', 'challenger', 'follower', 'nicher']],
 }
 
+const legacyTheme3 = {
+  'marketing-theme-3-017': ['research-design', 'descriptive', ['research-design', 'exploratory', 'descriptive', 'causal']],
+  'marketing-theme-3-018': ['exploratory-methods', 'group-interview', ['exploratory-methods', 'literature-search', 'experience-survey', 'group-interview', 'case-analysis']],
+  'marketing-theme-3-019': ['data-collection', 'observation-method', ['data-collection', 'secondary-data', 'population', 'sample', 'sampling', 'random-sampling', 'communication-method', 'observation-method']],
+  'marketing-theme-3-020': ['measurement-scales', 'interval', ['measurement-scales', 'nominal', 'ordinal', 'interval', 'ratio', 'operations']],
+  'marketing-theme-3-021': ['hypothesis-testing', 'null-hypothesis', ['hypothesis-testing', 'null-hypothesis', 'significance-level']],
+  'marketing-theme-3-022': ['statistical-analysis', 'mean-comparison', ['statistical-analysis', 'mean-comparison', 'chi-square', 'correlation', 't-test', 'anova', 'regression']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
-  const [concept = null, subConcept = null] = legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? []
+  const [concept = null, subConcept = null, tags] =
+    legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
@@ -73,7 +90,7 @@ export function withMarketingMetadata(question) {
       section: domain?.section ?? null,
       concept,
       subConcept,
-      tags: legacyTheme2[question.id]?.[2] ?? (['segmentation', 'targeting', 'positioning'].includes(concept) ? ['stp', concept] : []),
+      tags: tags ?? (['segmentation', 'targeting', 'positioning'].includes(concept) ? ['stp', concept] : []),
       // null means unassessed; do not invent difficulty/concept for other themes.
       difficulty: null,
       ...existing,
