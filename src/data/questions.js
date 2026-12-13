@@ -1,5 +1,6 @@
 import { qualifications } from './qualifications'
 import { marketingTheme1Original } from './marketingTheme1Original.js'
+import { marketingTheme2Original } from './marketingTheme2Original.js'
 import { withMarketingMetadata } from './marketingTaxonomy.js'
 
 const theme2Category = qualifications
@@ -52,6 +53,7 @@ const strategicSource = {
 
 export const questions = [
   ...marketingTheme1Original,
+  ...marketingTheme2Original,
   {
     ...source,
     id: 'marketing-theme-1-001',
