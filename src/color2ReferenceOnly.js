@@ -150,29 +150,16 @@ function wireReferenceFilters(screen) {
 }
 
 function renderReferenceOnly() {
-  const shell = document.querySelector(`.app-shell[data-qualification="${COLOR2_ID}"]`)
-  if (!shell) return
+  const host = document.querySelector('.color2-reference-host')
+  if (!host || !color2) return
 
-  const main = shell.querySelector('.main-content')
-  const currentScreen = main?.querySelector(':scope > .screen')
-  if (!main || !currentScreen) return
-
-  if (currentScreen.classList.contains('color2-reference-screen')) {
-    enhanceConventionalColorNames(currentScreen)
-    wireReferenceFilters(currentScreen)
-    return
+  // React owns the host. Keep the reference markup inside it so navigation can unmount it.
+  if (!host.firstElementChild) {
+    host.innerHTML = renderToStaticMarkup(
+      createElement(Color2ReferenceView, { qualification: color2 }),
+    )
   }
-
-  const heading = currentScreen.querySelector('.qualification-hero h1')?.textContent?.trim()
-  if (heading !== '色彩検定2級') return
-  if (!color2) return
-
-  const html = renderToStaticMarkup(
-    createElement(Color2ReferenceView, { qualification: color2 }),
-  )
-
-  currentScreen.outerHTML = html
-  const referenceScreen = main.querySelector(':scope > .color2-reference-screen')
+  const referenceScreen = host.querySelector('.color2-reference-screen')
   if (referenceScreen) {
     enhanceConventionalColorNames(referenceScreen)
     wireReferenceFilters(referenceScreen)
@@ -193,34 +180,9 @@ function keepColor2QuestionNavDisabled() {
   })
 }
 
-function enhanceHomeCard() {
-  document.querySelectorAll('.qualification-card').forEach((card) => {
-    if (card.dataset.color2ReferenceCard === 'true') return
-    const name = card.querySelector('.qualification-body > strong')?.textContent?.trim()
-    if (name !== '色彩検定2級') return
-    const progress = card.querySelector('.card-progress')
-    if (progress) progress.textContent = '確認済み用語集 · 過去問 + 非公式オリジナル'
-    card.dataset.color2ReferenceCard = 'true'
-  })
-}
-
-function enhanceCompletionOverview() {
-  document.querySelectorAll('.qualify-completion-row').forEach((row) => {
-    if (row.dataset.color2ReferenceRow === 'true') return
-    const name = row.querySelector('.qualify-completion-copy strong')?.textContent?.trim()
-    if (name !== '色彩検定2級') return
-    const status = row.querySelector('.qualify-completion-copy small')
-    if (status) status.textContent = '確認済み用語集 / 過去問 + 非公式オリジナル'
-    row.querySelector('.qualify-completion-bar')?.remove()
-    row.dataset.color2ReferenceRow = 'true'
-  })
-}
-
 function enhance() {
   renderReferenceOnly()
   keepColor2QuestionNavDisabled()
-  enhanceHomeCard()
-  enhanceCompletionOverview()
 }
 
 const root = document.getElementById('root')

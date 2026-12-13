@@ -89,11 +89,6 @@ function App() {
     [selectedId],
   )
 
-  const overallStats = useMemo(
-    () => summarizeStudyData(studyData, questions),
-    [studyData],
-  )
-
   const selectedStats = useMemo(
     () => summarizeStudyData(studyData, selectedQuestions),
     [selectedQuestions, studyData],
@@ -308,33 +303,27 @@ function App() {
   const showMockTimer = view === views.mockExam && mock.active
   return (
     <div className="app-shell" data-qualification={selectedId ?? 'home'}>
-      <header className={showMockTimer ? 'topbar has-mock-timer' : 'topbar'}>
-        {view !== views.home ? (
+      {view === views.home ? (
+        <header className="home-brand">QUALIFY</header>
+      ) : (
+        <header className={showMockTimer ? 'topbar has-mock-timer' : 'topbar'}>
           <button className="icon-button" type="button" onClick={goBack}>
             <span aria-hidden="true">←</span>
             <span className="sr-only">前の画面へ戻る</span>
           </button>
-        ) : (
-          <span className="topbar-spacer" aria-hidden="true" />
-        )}
 
-        <button className="brand" type="button" onClick={goHome}>
-          QUALIFY
-        </button>
+          <button className="brand" type="button" onClick={goHome}>
+            QUALIFY
+          </button>
 
-        {showMockTimer
-          ? <MockExamTimer seconds={mock.seconds} />
-          : <span className="private-label">PRIVATE</span>}
-      </header>
+          {showMockTimer
+            ? <MockExamTimer seconds={mock.seconds} />
+            : <span className="private-label">PRIVATE</span>}
+        </header>
+      )}
 
       <main className="main-content">
-        {view === views.home && (
-          <HomeView
-            studyData={studyData}
-            stats={overallStats}
-            onSelect={openQualification}
-          />
-        )}
+        {view === views.home && <HomeView onSelect={openQualification} />}
 
         {view === views.qualification && selectedQualification && (
           <QualificationView
@@ -424,118 +413,68 @@ function App() {
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="メインナビゲーション">
-        <button
-          className={view === views.home ? 'is-active' : ''}
-          type="button"
-          onClick={goHome}
-        >
-          <span aria-hidden="true">⌂</span>
-          ホーム
-        </button>
-        <button
-          className={view === views.quiz ? 'is-active' : ''}
-          type="button"
-          onClick={() => openQuizSetup()}
-          disabled={!selectedQualification}
-        >
-          <span aria-hidden="true">?</span>
-          問題
-        </button>
-        <button
-          className={view === views.weakness ? 'is-active' : ''}
-          type="button"
-          onClick={openWeakness}
-        >
-          <span aria-hidden="true">!</span>
-          弱点
-        </button>
-        <button
-          className={view === views.records ? 'is-active' : ''}
-          type="button"
-          onClick={openRecords}
-        >
-          <span aria-hidden="true">▥</span>
-          記録
-        </button>
-      </nav>
+      {view !== views.home && (
+        <nav className="bottom-nav" aria-label="メインナビゲーション">
+          <button type="button" onClick={goHome}>
+            <span aria-hidden="true">⌂</span>
+            ホーム
+          </button>
+          <button
+            className={view === views.quiz ? 'is-active' : ''}
+            type="button"
+            onClick={() => openQuizSetup()}
+            disabled={!selectedQualification}
+          >
+            <span aria-hidden="true">?</span>
+            問題
+          </button>
+          <button
+            className={view === views.weakness ? 'is-active' : ''}
+            type="button"
+            onClick={openWeakness}
+          >
+            <span aria-hidden="true">!</span>
+            弱点
+          </button>
+          <button
+            className={view === views.records ? 'is-active' : ''}
+            type="button"
+            onClick={openRecords}
+          >
+            <span aria-hidden="true">▥</span>
+            記録
+          </button>
+        </nav>
+      )}
 
       {notice && <div className="notice" role="status">{notice}</div>}
     </div>
   )
 }
 
-function HomeView({ studyData, stats, onSelect }) {
+function HomeView({ onSelect }) {
+  const marketingCount = questions.filter((question) => question.qualificationId === 'marketing').length
+  const statuses = {
+    marketing: marketingCount + '問',
+    'web-design': '準備中',
+    'color-2': '教材あり',
+  }
+
   return (
-    <div className="screen">
-      <section className="intro">
-        <p className="eyebrow">資格取得のための個人学習</p>
-        <h1>どこでも、すぐ一問。</h1>
-        <p className="intro-copy">
-          教材・過去問・本試験を資格ごとに整理し、間違いを蓄積する。
-        </p>
-      </section>
-
-      <section className="summary-strip" aria-label="登録状況">
-        <div>
-          <strong>{qualifications.length}</strong>
-          <span>資格</span>
-        </div>
-        <div>
-          <strong>{questions.length}</strong>
-          <span>登録問題</span>
-        </div>
-        <div>
-          <strong>{stats.flagged}</strong>
-          <span>要注意</span>
-        </div>
-      </section>
-
-      <section className="section-block">
-        <div className="section-heading">
-          <h2>資格を選ぶ</h2>
-          <span>3 QUALIFICATIONS</span>
-        </div>
-
-        <div className="qualification-list">
-          {qualifications.map((qualification, index) => {
-            const qualificationQuestions = questions.filter(
-              (question) =>
-                question.qualificationId === qualification.id,
-            )
-            const qualificationStats = summarizeStudyData(
-              studyData,
-              qualificationQuestions,
-            )
-
-            return (
-              <button
-                className="qualification-card"
-                type="button"
-                key={qualification.id}
-                onClick={() => onSelect(qualification.id)}
-              >
-                <span className="qualification-index">0{index + 1}</span>
-                <span className="qualification-body">
-                  <span className="qualification-code">
-                    {qualification.code}
-                  </span>
-                  <strong>{qualification.name}</strong>
-                  <small>{qualification.note}</small>
-                  <span className="card-progress">
-                    {qualificationQuestions.length}問
-                    <i aria-hidden="true">·</i>
-                    正答率 {qualificationStats.accuracy ?? '—'}%
-                  </span>
-                </span>
-                <span className="qualification-arrow" aria-hidden="true">
-                  →
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </section>
+    <div className="screen home-screen">
+      <h1>資格を選ぶ</h1>
+      <div className="qualification-list">
+        {qualifications.map(({ id, code, name }) => (
+          <button className="qualification-card" type="button" key={id} onClick={() => onSelect(id)}>
+            <span className="qualification-body">
+              <span className="qualification-code">{code}</span>
+              <strong>{name}</strong>
+              <span className="qualification-status">{statuses[id]}</span>
+            </span>
+            <span className="qualification-arrow" aria-hidden="true">→</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -554,6 +493,10 @@ function QualificationView({
   onOpenWeakness,
   onOpenRecords,
 }) {
+  if (qualification.id === 'color-2') {
+    return <div className="color2-reference-host" />
+  }
+
   const mistakes = qualificationQuestions.filter(
     (question) => getRecord(studyData, question.id).wrong > 0,
   ).length

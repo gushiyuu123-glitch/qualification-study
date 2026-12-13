@@ -55,21 +55,14 @@ svg {
 }
 
 /* SPで本文を読みやすくする。大見出しのサイズは維持する。 */
-#root .intro-copy,
 #root .qualification-hero > p:last-child,
 #root .page-title > p:last-child {
   font-size: 16px;
 }
 
-#root .qualification-body small,
 #root .resource-copy small {
   font-size: 14px;
   line-height: 1.7;
-}
-
-#root .card-progress,
-#root .summary-strip span {
-  font-size: 12px;
 }
 
 #root .quick-grid span,
@@ -117,14 +110,7 @@ svg {
   font-size: 14px;
 }
 
-/* 資格一覧では説明を短く保ち、資格TOPでは日程まで展開する。 */
-#root .qualification-card .qualification-body small {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
+/* 資格TOPでは日程まで表示する。 */
 #root .qualification-hero > p:last-child {
   max-width: none;
   margin-top: 24px;
