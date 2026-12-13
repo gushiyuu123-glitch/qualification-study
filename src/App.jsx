@@ -5,11 +5,12 @@ import {
   qualifications,
 } from './data/qualifications'
 import { questions } from './data/questions'
-import { createDailyCycleSession, cycleSize, planFollowUp } from './lib/dailyCycle'
 import DailyCycleResults from './DailyCycleResults'
 import MarketingMockExam, { MockExamTimer } from './MarketingMockExam.jsx'
+import MarketingStudyCycles from './MarketingStudyCycles.jsx'
 import QuizQuestion from './QuizQuestion.jsx'
 import useMarketingMockExam from './useMarketingMockExam.js'
+import { createMarketingStudyCycle } from './lib/marketingStudyCycle.js'
 import {
   createQuizSession,
   getWeakQuestions,
@@ -59,7 +60,7 @@ function App() {
   const [resourceId, setResourceId] = useState(null)
   const [quizConfig, setQuizConfig] = useState(defaultQuizConfig)
   const [quizSession, setQuizSession] = useState([])
-  const [isDaily, setIsDaily] = useState(false)
+  const [studyCycle, setStudyCycle] = useState(null)
   const [quizIndex, setQuizIndex] = useState(0)
   const [quizPhase, setQuizPhase] = useState('setup')
   const [selectedAnswer, setSelectedAnswer] = useState(null)
@@ -158,6 +159,7 @@ function App() {
       categoryId: 'all',
       ...overrides,
     }))
+    setStudyCycle(null)
     setQuizSession([])
     setQuizIndex(0)
     setQuizPhase('setup')
@@ -167,8 +169,8 @@ function App() {
     scrollTop()
   }
 
-  const beginSession = (nextSession, daily = false) => {
-    setIsDaily(daily)
+  const beginSession = (nextSession, cycle = null) => {
+    setStudyCycle(cycle)
     setQuizSession(nextSession)
     setQuizIndex(0)
     setSelectedAnswer(null)
@@ -178,10 +180,9 @@ function App() {
     scrollTop()
   }
 
-  const startDaily = () => {
-    const previous = isDaily && quizPhase === 'complete' ? quizSession : []
-    const cycle = createDailyCycleSession(selectedQuestions, studyData, new Date(), Math.random, previous)
-    beginSession(cycle.map(prepareQuestion), true)
+  const startStudyCycle = (cycle) => {
+    const nextSession = createMarketingStudyCycle(selectedQuestions, studyData, cycle)
+    beginSession(nextSession.map(prepareQuestion), cycle)
   }
 
   const startQuiz = (overrides = {}) => {
@@ -244,14 +245,6 @@ function App() {
     if (!currentQuestion || selectedAnswer !== null) return
 
     const isCorrect = answerIndex === currentQuestion.correctIndex
-    if (isDaily && !isCorrect) {
-      const followUp = planFollowUp(quizSession, quizIndex, selectedQuestions, studyData, new Date())
-      if (followUp) {
-        const updated = [...quizSession]
-        updated[followUp.slot] = { ...prepareQuestion(followUp.question), dailyFollowUp: true }
-        setQuizSession(updated)
-      }
-    }
     setSelectedAnswer(answerIndex)
     setSessionResults((current) => [...current, isCorrect])
     setStudyData((current) =>
@@ -351,7 +344,7 @@ function App() {
             studyData={studyData}
             onOpenResource={openResource}
             onOpenQuiz={openQuizSetup}
-            onDaily={startDaily}
+            onStartStudyCycle={startStudyCycle}
             onOpenMockExam={openMockExam}
             mockStatus={mock.attempt?.status}
             onStartQuiz={startQuiz}
@@ -383,13 +376,15 @@ function App() {
             currentQuestion={currentQuestion}
             selectedAnswer={selectedAnswer}
             sessionResults={sessionResults}
-            onDaily={isDaily ? startDaily : null}
+            studyCycle={studyCycle}
+            onRepeatCycle={() => startStudyCycle(studyCycle)}
             onStart={startQuiz}
             onAnswer={answerQuestion}
             onNext={nextQuestion}
             onToggleFlag={toggleCurrentFlag}
             onRegisterReason={registerReason}
             onBackToSetup={() => openQuizSetup()}
+            onBackToQualification={goBack}
           />
         )}
 
@@ -552,7 +547,7 @@ function QualificationView({
   studyData,
   onOpenResource,
   onOpenQuiz,
-  onDaily,
+  onStartStudyCycle,
   onOpenMockExam,
   mockStatus,
   onStartQuiz,
@@ -572,9 +567,13 @@ function QualificationView({
       </section>
 
       {qualification.id === 'marketing' ? (
-        <div className="daily-actions">
-          <button type="button" className="primary-action" onClick={onDaily}>
-            <span>今日の周回<small>復習と未回答を組み合わせた4択・{cycleSize}問</small></span>
+        <div className="marketing-practice-actions">
+          <MarketingStudyCycles questions={qualificationQuestions} studyData={studyData} onStart={onStartStudyCycle} />
+          <button className="secondary-action mock-exam-entry" type="button" onClick={onOpenMockExam}>
+            <span>
+              {mockStatus === 'active' ? '模試に戻る' : mockStatus ? '模試結果を見る' : '模試に挑戦'}
+              <small>30問・60分・70%以上で合格圏</small>
+            </span>
             <span aria-hidden="true">→</span>
           </button>
           <button type="button" className="secondary-action"
@@ -591,16 +590,6 @@ function QualificationView({
           <span>
             <small>練習の核</small>
             5問ランダムを始める
-          </span>
-          <span aria-hidden="true">→</span>
-        </button>
-      )}
-
-      {qualification.id === 'marketing' && (
-        <button className="secondary-action mock-exam-entry" type="button" onClick={onOpenMockExam}>
-          <span>
-            {mockStatus === 'active' ? '模試に戻る' : mockStatus ? '模試結果を見る' : '模試に挑戦'}
-            <small>30問・60分・70%以上で合格圏</small>
           </span>
           <span aria-hidden="true">→</span>
         </button>
@@ -754,13 +743,15 @@ function QuizView({
   currentQuestion,
   selectedAnswer,
   sessionResults,
-  onDaily,
+  studyCycle,
+  onRepeatCycle,
   onStart,
   onAnswer,
   onNext,
   onToggleFlag,
   onRegisterReason,
   onBackToSetup,
+  onBackToQualification,
 }) {
   if (phase === 'setup') {
     return (
@@ -780,10 +771,10 @@ function QuizView({
         <section className="page-title">
           <p className="eyebrow">{qualification.name}</p>
           <h1>該当問題なし</h1>
-          <p>現在の条件では出題できる問題がありません。</p>
+          <p>{studyCycle?.weakOnly ? 'この教材で間違えた問題はまだありません。' : '現在の条件では出題できる問題がありません。'}</p>
         </section>
-        <button className="primary-action" type="button" onClick={onBackToSetup}>
-          <span>条件を選び直す</span>
+        <button className="primary-action" type="button" onClick={studyCycle ? onBackToQualification : onBackToSetup}>
+          <span>{studyCycle ? '周回を選び直す' : '条件を選び直す'}</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -800,19 +791,19 @@ function QuizView({
     return (
       <div className="screen">
         <section className="page-title">
-          <p className="eyebrow">{qualification.name}</p>
-          <h1>{onDaily ? '今日の周回を完了' : '完了。'}</h1>
-          <p>{onDaily ? '今回の結果を学習履歴に保存しました。' : '今回の結果は自動で学習データへ保存されました。'}</p>
+          <p className="eyebrow">{studyCycle?.title ?? qualification.name}</p>
+          <h1>{studyCycle ? '周回を完了' : '完了。'}</h1>
+          <p>{studyCycle ? '今回の結果を学習履歴に保存しました。' : '今回の結果は自動で学習データへ保存されました。'}</p>
         </section>
 
-        <section className={onDaily ? 'result-summary daily-summary' : 'result-summary'}>
+        <section className={studyCycle ? 'result-summary daily-summary' : 'result-summary'}>
           <div>
             <span>正解</span>
-            <strong>{correct}{onDaily && <small> / {sessionResults.length}</small>}</strong>
+            <strong>{correct}{studyCycle && <small> / {sessionResults.length}</small>}</strong>
           </div>
           <div>
-            <span>{onDaily ? '誤答' : '問題数'}</span>
-            <strong>{onDaily ? sessionResults.length - correct : sessionResults.length}</strong>
+            <span>{studyCycle ? '誤答' : '問題数'}</span>
+            <strong>{studyCycle ? sessionResults.length - correct : sessionResults.length}</strong>
           </div>
           <div>
             <span>正答率</span>
@@ -820,22 +811,22 @@ function QuizView({
           </div>
         </section>
 
-        {onDaily && <DailyCycleResults session={session} results={sessionResults} />}
+        {studyCycle && <DailyCycleResults session={session} results={sessionResults} />}
         <div className="result-actions">
           <button
             className="primary-action"
             type="button"
-            onClick={onDaily ?? (() => onStart())}
+            onClick={studyCycle ? onRepeatCycle : () => onStart()}
           >
-            <span>{onDaily ? 'もう1周' : '同じ条件でもう一度'}</span>
+            <span>{studyCycle ? 'もう1周' : '同じ条件でもう一度'}</span>
             <span aria-hidden="true">→</span>
           </button>
           <button
             className="secondary-action"
             type="button"
-            onClick={onBackToSetup}
+            onClick={studyCycle ? onBackToQualification : onBackToSetup}
           >
-            出題条件を変更する
+            {studyCycle ? '周回を選び直す' : '出題条件を変更する'}
             <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -851,7 +842,7 @@ function QuizView({
 
   return (
     <div className="screen quiz-screen">
-      {onDaily && <p className="eyebrow">今日の周回</p>}
+      {studyCycle && <p className="eyebrow">{studyCycle.title}</p>}
       <QuizQuestion
         question={currentQuestion}
         index={index}
