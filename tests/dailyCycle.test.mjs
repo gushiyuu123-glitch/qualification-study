@@ -86,7 +86,7 @@ test('subConcept adds a stronger signal than a shared concept or domain alone', 
 })
 
 test('all nine themes contribute four-choice items and null concepts share domain weakness', () => {
-  assert.equal(bank.length, 205)
+  assert.equal(bank.length, 245)
   const later = bank.filter((q) => !q.marketing.concept)
   const [q, peer] = later.filter((item) => item.categoryId === later[0].categoryId)
   const data = history([q], wrong(2))
