@@ -147,6 +147,63 @@ body:has(.home-screen) {
   letter-spacing: -0.025em;
 }
 
+.home-study-strategy {
+  margin-top: 26px;
+  border-top: 1px solid #e6e6e6;
+  color: #565656;
+  font-size: 13px;
+}
+
+.home-study-strategy summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.home-study-strategy summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-study-strategy summary span::before {
+  content: '＋';
+}
+
+.home-study-strategy[open] summary span::before {
+  content: '−';
+}
+
+.home-study-strategy-body {
+  padding: 4px 0 8px;
+  line-height: 1.65;
+}
+
+.home-study-strategy-body h2 {
+  margin: 12px 0 4px;
+  font-size: inherit;
+  color: #343434;
+}
+
+.home-study-strategy-body h2:first-child {
+  margin-top: 0;
+}
+
+.home-study-strategy-body ul {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.home-study-strategy-body p {
+  margin: 0 0 8px;
+}
+
+.home-study-strategy-body p:last-child {
+  margin-bottom: 0;
+}
+
 .section-block,
 .data-section {
   margin-top: 4px;

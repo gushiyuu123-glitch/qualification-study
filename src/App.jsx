@@ -475,6 +475,30 @@ function HomeView({ onSelect }) {
           </button>
         ))}
       </div>
+
+      <details className="home-study-strategy">
+        <summary>攻略ポイント<span aria-hidden="true" /></summary>
+        <div className="home-study-strategy-body">
+          <h2>得意</h2>
+          <ul>
+            <li>因果関係や構造を理解する</li>
+            <li>パターンを見抜く</li>
+            <li>状況から答えを推論する</li>
+            <li>反復して自動化する</li>
+          </ul>
+          <h2>苦手</h2>
+          <ul>
+            <li>似た専門用語の丸暗記</li>
+            <li>名前だけで区別する分類問題</li>
+            <li>「誤っているもの」の全選択肢チェック</li>
+            <li>未知語が多い状態での問題演習</li>
+          </ul>
+          <h2>学習ルール</h2>
+          <p><strong>意味を理解 → 違いを区別 → 正式名称を覚える → 反復</strong></p>
+          <p>マーケティング検定3級</p>
+          <p><strong>用語理解 → 教科書 → 教科書苦手 → オリジナル → オリジナル苦手 → 模試</strong></p>
+        </div>
+      </details>
     </div>
   )
 }
