@@ -36,6 +36,18 @@ export const marketingConcepts = {
   'measurement-scales': ['nominal', 'ordinal', 'interval', 'ratio', 'operations'],
   'hypothesis-testing': ['null-hypothesis', 'significance-level'],
   'statistical-analysis': ['chi-square', 'correlation', 't-test', 'anova', 'regression', 'factor-analysis', 'cluster-analysis', 'mean-comparison'],
+  perception: ['perception-process', 'perceptual-bias', 'perceived-quality', 'perceptual-map', 'just-noticeable-difference'],
+  'brand-categorization': ['awareness-set', 'unawareness-set', 'processed-set', 'foggy-set', 'evoked-set', 'hold-set', 'reject-set', 'evoked-set-size'],
+  schema: ['schema-definition', 'schema-congruence', 'moderate-incongruity'],
+  'consumer-decision-process': ['problem-recognition', 'internal-search', 'external-search', 'alternative-evaluation', 'purchase', 'postpurchase-evaluation'],
+  'problem-solving': ['extensive-problem-solving', 'limited-problem-solving', 'routine-response', 'pattern-comparison'],
+  'decision-strategies': ['additive', 'weighted-additive', 'conjunctive', 'disjunctive', 'lexicographic', 'affect-referral'],
+  involvement: ['high-involvement', 'low-involvement'],
+  'assael-buying-behavior': ['complex', 'variety-seeking', 'dissonance-reducing', 'habitual'],
+  'construal-level': ['psychological-distance', 'high-level', 'low-level'],
+  'maslow-needs': ['physiological', 'safety', 'social', 'esteem', 'self-actualization', 'deficiency-growth'],
+  'reference-groups': ['informational', 'normative', 'value-expressive', 'product-brand-influence'],
+  'prospect-theory': ['reference-point', 'loss-aversion', 'diminishing-sensitivity', 'endowment-effect', 'internal-reference-price'],
 }
 
 const legacyTheme1 = {
@@ -71,11 +83,26 @@ const legacyTheme3 = {
   'marketing-theme-3-022': ['statistical-analysis', 'mean-comparison', ['statistical-analysis', 'mean-comparison', 'chi-square', 'correlation', 't-test', 'anova', 'regression']],
 }
 
+const legacyTheme4 = {
+  'marketing-theme-4-023': ['perception', 'perceptual-map', ['perception', 'perception-process', 'perceived-quality', 'perceptual-map']],
+  'marketing-theme-4-024': ['brand-categorization', 'evoked-set-size', ['brand-categorization', 'evoked-set', 'evoked-set-size']],
+  'marketing-theme-4-025': ['schema', 'moderate-incongruity', ['schema', 'schema-congruence', 'moderate-incongruity']],
+  'marketing-theme-4-026': ['consumer-decision-process', 'problem-recognition', ['consumer-decision-process', 'problem-recognition']],
+  'marketing-theme-4-027': ['problem-solving', 'pattern-comparison', ['problem-solving', 'extensive-problem-solving', 'limited-problem-solving', 'routine-response']],
+  'marketing-theme-4-028': ['decision-strategies', 'weighted-additive', ['decision-strategies', 'additive', 'weighted-additive', 'conjunctive', 'disjunctive', 'lexicographic']],
+  'marketing-theme-4-029': ['involvement', 'high-involvement', ['involvement', 'high-involvement']],
+  'marketing-theme-4-030': ['assael-buying-behavior', 'dissonance-reducing', ['assael-buying-behavior', 'dissonance-reducing']],
+  'marketing-theme-4-031': ['construal-level', 'psychological-distance', ['construal-level', 'psychological-distance', 'high-level', 'low-level']],
+  'marketing-theme-4-032': ['maslow-needs', 'deficiency-growth', ['maslow-needs', 'physiological', 'esteem', 'self-actualization', 'deficiency-growth']],
+  'marketing-theme-4-033': ['reference-groups', 'product-brand-influence', ['reference-groups', 'informational', 'product-brand-influence']],
+  'marketing-theme-4-034': ['prospect-theory', 'diminishing-sensitivity', ['prospect-theory', 'reference-point', 'loss-aversion', 'diminishing-sensitivity']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
-    legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id] ?? []
+    legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id] ?? legacyTheme4[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
