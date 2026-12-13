@@ -6,17 +6,17 @@ import { loadMarketingModules } from './support/marketingModules.mjs'
 const plain = (value) => JSON.parse(JSON.stringify(value))
 const config = { qualificationId: 'marketing', sourceId: 'all', categoryId: 'all', mode: 'all', count: 'all' }
 
-test('registration keeps 76 legacy questions and 220 originals across themes one through six', async () => {
+test('registration keeps 76 legacy questions and 260 originals across themes one through seven', async () => {
   const { questions, qualifications } = await loadMarketingModules()
-  assert.equal(questions.length, 296)
+  assert.equal(questions.length, 336)
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length)
   assert.equal(new Set(questions.map((q) => q.prompt)).size, questions.length)
   const marketing = qualifications.find((q) => q.id === 'marketing')
   assert.equal(marketing.categories.length, 9)
-  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,41,52,50,47,7,11,7')
+  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,41,52,50,47,47,11,7')
   assert.equal(questions.filter((q) => q.sourceId === 'official-workbook').length, 76)
   const originals = questions.filter((q) => q.sourceId === 'marketing-original')
-  assert.equal(originals.length, 220)
+  assert.equal(originals.length, 260)
   const theme1Originals = originals.filter((q) => q.categoryId === 'theme-1-basic-market')
   assert.equal(theme1Originals.length, 32)
   assert.equal(new Set(theme1Originals.map((q) => q.marketing.format)).size, 8)
@@ -45,7 +45,7 @@ test('taxonomy resolves all ten domains and six sections without guessing unasse
     assert.equal(q.marketing.section, domain.section)
     assert.equal(q.categoryId, domain.theme)
     assert.equal(q.marketing.theme, domain.theme)
-    if (/^theme-[1-6]-/.test(q.categoryId)) {
+    if (/^theme-[1-7]-/.test(q.categoryId)) {
       assert.ok(taxonomy.marketingConcepts[q.marketing.concept].includes(q.marketing.subConcept))
     } else {
       assert.equal(q.marketing.concept, null)
