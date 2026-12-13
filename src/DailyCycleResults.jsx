@@ -26,6 +26,18 @@ const labels = {
   'measurement-scales': '測定尺度',
   'hypothesis-testing': '統計的検定の考え方',
   'statistical-analysis': '統計分析手法',
+  perception: '知覚',
+  'brand-categorization': 'ブランド・カテゴライゼーション',
+  schema: 'スキーマ',
+  'consumer-decision-process': '消費者意思決定プロセス',
+  'problem-solving': '問題解決パターン',
+  'decision-strategies': '決定方略',
+  involvement: '関与',
+  'assael-buying-behavior': 'アサエルの購買行動類型',
+  'construal-level': '解釈レベル理論',
+  'maslow-needs': 'マズローの欲求階層',
+  'reference-groups': '準拠集団',
+  'prospect-theory': 'プロスペクト理論',
 }
 
 function MissedTopics({ heading, items }) {

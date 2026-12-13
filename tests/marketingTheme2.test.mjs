@@ -9,19 +9,19 @@ const plain = (value) => JSON.parse(JSON.stringify(value))
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const config = { qualificationId: 'marketing', sourceId: 'marketing-original', categoryId: theme, mode: 'all', count: 'all' }
 
-test('theme-one, legacy theme-two and themes four through nine retain their baseline data', async () => {
+test('theme-one, legacy theme-two and themes five through nine retain their baseline data', async () => {
   const { questions } = await loadMarketingModules()
   // Captured from db6d05e before implementation. Metadata is excluded ONLY for
   // the six theme-two questions whose classification is intentionally expanded.
   const theme1 = questions.filter((q) => q.categoryId === 'theme-1-basic-market')
   const legacy = questions.filter((q) => q.categoryId === theme && q.sourceId === 'official-workbook')
-  const later = questions.filter((q) => /^theme-[4-9]-/.test(q.categoryId))
+  const later = questions.filter((q) => /^theme-[5-9]-/.test(q.categoryId))
   assert.equal(theme1.length, 42)
   assert.equal(legacy.length, 6)
   assert.equal(hash(theme1), 'd87f904e5103f058cc3c94715e2b69a88121804641dadf327a754a20dde00538')
   assert.equal(hash(legacy.map(({ marketing: _metadata, ...q }) => q)), 'b2d8010a0e1cdbe891195962045940df93bc595a2c1202aed8cbf533cde40296')
-  // Themes 4–9 snapshot at the PR49 merge. Theme 3 is covered separately.
-  assert.equal(hash(later), '0861c2f6a88c8638b77df393c1c78e4d2a03efda12d2e7f083d662c4e3ff4c1b')
+  // Themes 5–9 snapshot at the PR50 merge. Themes 3 and 4 are covered separately.
+  assert.equal(hash(later), '038d66fe7870cd531479960a9f4011ba91aa394bc95ec5523bba967bcd787c03')
 })
 
 test('33 originals register once, use nine question formats and cover all seven strategy concepts', async () => {
