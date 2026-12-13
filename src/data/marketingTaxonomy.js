@@ -48,6 +48,16 @@ export const marketingConcepts = {
   'maslow-needs': ['physiological', 'safety', 'social', 'esteem', 'self-actualization', 'deficiency-growth'],
   'reference-groups': ['informational', 'normative', 'value-expressive', 'product-brand-influence'],
   'prospect-theory': ['reference-point', 'loss-aversion', 'diminishing-sensitivity', 'endowment-effect', 'internal-reference-price'],
+  'product-classification': ['convenience-goods', 'shopping-goods', 'specialty-goods', 'unsought-goods', 'classification-comparison'],
+  'product-mix': ['width', 'depth', 'length', 'consistency', 'product-line', 'product-item', 'product-mix-dimensions'],
+  'pioneer-follower': ['pioneer-advantages', 'follower-advantages', 'entry-barrier', 'experience-effect'],
+  'new-product-development-process': ['idea-generation', 'screening', 'business-analysis', 'development', 'testing', 'commercialization', 'process-order'],
+  'new-product-development-approaches': ['relay', 'rugby', 'overlap', 'compressed-link', 'approach-comparison'],
+  'product-life-cycle': ['introduction', 'growth', 'maturity', 'decline', 'sales-profit', 'stage-order'],
+  'plc-marketing-mix': ['introduction-strategy', 'growth-strategy', 'maturity-strategy', 'decline-strategy'],
+  'style-fad': ['style', 'fad', 'planned-obsolescence'],
+  'brand-identity-equity': ['brand-identity', 'brand-equity', 'functional-value', 'emotional-value', 'brand-awareness', 'perceived-quality', 'brand-association', 'brand-loyalty', 'bi-be-relationship'],
+  'innovation-diffusion': ['innovators', 'early-adopters', 'early-majority', 'late-majority', 'laggards', 'opinion-leader', 'chasm', 'sixteen-percent-rule', 'adopter-percentages'],
 }
 
 const legacyTheme1 = {
@@ -98,11 +108,25 @@ const legacyTheme4 = {
   'marketing-theme-4-034': ['prospect-theory', 'diminishing-sensitivity', ['prospect-theory', 'reference-point', 'loss-aversion', 'diminishing-sensitivity']],
 }
 
+const legacyTheme5 = {
+  'marketing-theme-5-035': ['product-classification', 'classification-comparison', ['product-classification', 'convenience-goods', 'shopping-goods', 'specialty-goods', 'unsought-goods']],
+  'marketing-theme-5-036': ['product-mix', 'product-mix-dimensions', ['product-mix', 'width', 'depth', 'length', 'consistency']],
+  'marketing-theme-5-037': ['pioneer-follower', 'pioneer-advantages', ['pioneer-follower', 'pioneer-advantages', 'follower-advantages', 'entry-barrier', 'experience-effect']],
+  'marketing-theme-5-038': ['new-product-development-process', 'business-analysis', ['new-product-development-process', 'business-analysis']],
+  'marketing-theme-5-039': ['new-product-development-approaches', 'relay', ['new-product-development-approaches', 'relay', 'approach-comparison']],
+  'marketing-theme-5-040': ['product-life-cycle', 'stage-order', ['product-life-cycle', 'growth', 'maturity', 'sales-profit']],
+  'marketing-theme-5-041': ['plc-marketing-mix', 'maturity-strategy', ['plc-marketing-mix', 'introduction-strategy', 'growth-strategy', 'maturity-strategy', 'decline-strategy']],
+  'marketing-theme-5-042': ['style-fad', 'fad', ['style-fad', 'style', 'fad', 'planned-obsolescence']],
+  'marketing-theme-5-043': ['brand-identity-equity', 'brand-identity', ['brand-identity-equity', 'brand-identity', 'brand-equity', 'functional-value', 'emotional-value']],
+  'marketing-theme-5-044': ['innovation-diffusion', 'early-majority', ['innovation-diffusion', 'innovators', 'early-adopters', 'early-majority', 'late-majority', 'laggards', 'opinion-leader']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
-    legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id] ?? legacyTheme4[question.id] ?? []
+    legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id]
+    ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)

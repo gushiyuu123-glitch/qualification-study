@@ -38,6 +38,16 @@ const labels = {
   'maslow-needs': 'マズローの欲求階層',
   'reference-groups': '準拠集団',
   'prospect-theory': 'プロスペクト理論',
+  'product-classification': '製品分類',
+  'product-mix': '製品ミックス',
+  'pioneer-follower': '先発者・後発者',
+  'new-product-development-process': '新製品開発プロセス',
+  'new-product-development-approaches': '新製品開発アプローチ',
+  'product-life-cycle': '製品ライフ・サイクル',
+  'plc-marketing-mix': 'PLCとマーケティング・ミックス',
+  'style-fad': 'スタイル・ファッド',
+  'brand-identity-equity': 'ブランド・アイデンティティとエクイティ',
+  'innovation-diffusion': 'イノベーション普及理論',
 }
 
 function MissedTopics({ heading, items }) {
