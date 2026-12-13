@@ -71,6 +71,14 @@ const labels = {
   'distribution-intensity': 'チャネルの開放度',
   'channel-conflict': '製造業者と流通業者の対立',
   'channel-power': 'チャネル・パワー',
+  'service-spectrum': 'サービス・スペクトラム',
+  'service-characteristics': 'サービスの基本特性',
+  'service-quality': 'サービス品質',
+  'service-strategy-types': 'サービス戦略の4類型',
+  'service-encounter': 'サービス・エンカウンター',
+  'service-profit-chain': 'サービス・プロフィット・チェーン',
+  'service-triangle': 'サービス・トライアングル',
+  'service-package': 'パッケージとしての商品',
 }
 
 function MissedTopics({ heading, items }) {

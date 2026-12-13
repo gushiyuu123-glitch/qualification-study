@@ -6,17 +6,17 @@ import { loadMarketingModules } from './support/marketingModules.mjs'
 const plain = (value) => JSON.parse(JSON.stringify(value))
 const config = { qualificationId: 'marketing', sourceId: 'all', categoryId: 'all', mode: 'all', count: 'all' }
 
-test('registration keeps 76 legacy questions and 300 originals across themes one through eight', async () => {
+test('registration keeps 76 legacy questions and 340 originals across all nine themes', async () => {
   const { questions, qualifications } = await loadMarketingModules()
-  assert.equal(questions.length, 376)
+  assert.equal(questions.length, 416)
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length)
   assert.equal(new Set(questions.map((q) => q.prompt)).size, questions.length)
   const marketing = qualifications.find((q) => q.id === 'marketing')
   assert.equal(marketing.categories.length, 9)
-  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,41,52,50,47,47,51,7')
+  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,41,52,50,47,47,51,47')
   assert.equal(questions.filter((q) => q.sourceId === 'official-workbook').length, 76)
   const originals = questions.filter((q) => q.sourceId === 'marketing-original')
-  assert.equal(originals.length, 300)
+  assert.equal(originals.length, 340)
   const theme1Originals = originals.filter((q) => q.categoryId === 'theme-1-basic-market')
   assert.equal(theme1Originals.length, 32)
   assert.equal(new Set(theme1Originals.map((q) => q.marketing.format)).size, 8)
@@ -35,7 +35,7 @@ test('registration keeps 76 legacy questions and 300 originals across themes one
   }
 })
 
-test('taxonomy resolves all ten domains and six sections without guessing unassessed concepts', async () => {
+test('taxonomy resolves all ten domains and six sections', async () => {
   const { questions, taxonomy } = await loadMarketingModules()
   assert.equal(new Set(questions.map((q) => q.marketing.domain)).size, 10)
   assert.equal(new Set(questions.map((q) => q.marketing.section)).size, 6)
@@ -45,12 +45,7 @@ test('taxonomy resolves all ten domains and six sections without guessing unasse
     assert.equal(q.marketing.section, domain.section)
     assert.equal(q.categoryId, domain.theme)
     assert.equal(q.marketing.theme, domain.theme)
-    if (/^theme-[1-8]-/.test(q.categoryId)) {
-      assert.ok(taxonomy.marketingConcepts[q.marketing.concept].includes(q.marketing.subConcept))
-    } else {
-      assert.equal(q.marketing.concept, null)
-      assert.equal(q.marketing.difficulty, null)
-    }
+    assert.ok(taxonomy.marketingConcepts[q.marketing.concept]?.includes(q.marketing.subConcept))
   }
   assert.equal(questions.find((q) => q.id === 'marketing-theme-1-010').marketing.domain, 'market-environment')
   const unknown = taxonomy.withMarketingMetadata({ id: 'future', qualificationId: 'marketing', categoryId: 'theme-1-basic-market' })

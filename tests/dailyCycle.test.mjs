@@ -86,11 +86,12 @@ test('subConcept adds a stronger signal than a shared concept or domain alone', 
 })
 
 test('all nine themes contribute four-choice items and null concepts share domain weakness', () => {
-  assert.equal(bank.length, 365)
-  const later = bank.filter((q) => !q.marketing.concept)
-  const [q, peer] = later.filter((item) => item.categoryId === later[0].categoryId)
+  assert.equal(bank.length, 405)
+  const [q, peer] = bank.filter((item) => item.categoryId === 'theme-9-service-marketing')
+    .slice(0, 2)
+    .map((item) => ({ ...item, marketing: { ...item.marketing, concept: null, subConcept: null } }))
   const data = history([q], wrong(2))
-  const groups = daily.topicWeakness(questions, data, now)
+  const groups = daily.topicWeakness([q, peer], data, now)
   assert.equal(groups.size, 1)
   assert.ok(daily.dailyPriority(peer, data, now, groups).weight > daily.dailyPriority(peer, data, now).weight)
   const samples = [...new Map(bank.map((item) => [item.categoryId, item])).values()]
@@ -165,7 +166,8 @@ test('a miss can schedule a distinct subConcept peer later without displacing re
 })
 
 test('round summary ranks only misses, with domain-only and perfect rounds supported', () => {
-  const later = bank.find((q) => !q.marketing.concept)
+  const sample = bank.find((q) => q.categoryId === 'theme-9-service-marketing')
+  const later = { ...sample, marketing: { ...sample.marketing, concept: null, subConcept: null } }
   const { domains, concepts } = daily.cycleMistakes([later, bank[0], bank[1]], [false, false, true])
   assert.equal(domains.length, 2)
   assert.equal(concepts.length, 1)
