@@ -66,6 +66,12 @@ export const marketingConcepts = {
   'consumer-price-roles': ['sacrifice', 'quality-signal', 'symbolic-value', 'role-comparison'],
   'pricing-methods': ['cost-plus', 'break-even', 'conjoint-analysis', 'internal-reference-price'],
   'pricing-tactics': ['prestige-pricing', 'odd-pricing', 'price-lining', 'customary-pricing', 'captive-pricing', 'bundle-pricing'],
+  'consumer-response-models': ['sender-receiver', 'receiver-oriented-objective', 'aida', 'aidma', 'aisas', 'model-comparison'],
+  'promotion-tools': ['advertising', 'sales-promotion', 'personal-selling', 'publicity', 'tool-comparison'],
+  'push-pull-strategy': ['push', 'pull', 'brand-difference', 'involvement', 'strategy-comparison'],
+  'integrated-marketing-communications': ['receiver-view', 'long-term-effect', 'integrated-touchpoints', 'strategic-integration', 'purchase-history-data', 'imc-comparison'],
+  'elaboration-likelihood-model': ['central-processing', 'peripheral-processing', 'motivation', 'ability-knowledge', 'message-content', 'peripheral-cues', 'processing-comparison'],
+  'sales-promotion-effects': ['purchase-acceleration', 'cannibalization', 'effect-comparison'],
 }
 
 const legacyTheme1 = {
@@ -139,12 +145,23 @@ const legacyTheme6 = {
   'marketing-theme-6-051': ['pricing-methods', 'break-even', ['pricing-methods', 'cost-plus', 'break-even', 'conjoint-analysis', 'internal-reference-price']],
 }
 
+const legacyTheme7 = {
+  'marketing-theme-7-052': ['consumer-response-models', 'model-comparison', ['consumer-response-models', 'model-comparison', 'aida', 'aidma', 'aisas', 'receiver-oriented-objective']],
+  'marketing-theme-7-053': ['promotion-tools', 'tool-comparison', ['promotion-tools', 'tool-comparison', 'advertising', 'sales-promotion', 'personal-selling', 'publicity']],
+  'marketing-theme-7-054': ['push-pull-strategy', 'push', ['push-pull-strategy', 'push', 'brand-difference', 'involvement']],
+  'marketing-theme-7-055': ['push-pull-strategy', 'pull', ['push-pull-strategy', 'pull', 'brand-difference', 'involvement']],
+  'marketing-theme-7-056': ['integrated-marketing-communications', 'imc-comparison', ['integrated-marketing-communications', 'imc-comparison', 'receiver-view', 'long-term-effect', 'integrated-touchpoints', 'purchase-history-data']],
+  'marketing-theme-7-057': ['elaboration-likelihood-model', 'processing-comparison', ['elaboration-likelihood-model', 'processing-comparison', 'central-processing', 'peripheral-processing', 'motivation', 'ability-knowledge', 'message-content', 'peripheral-cues']],
+  'marketing-theme-7-058': ['sales-promotion-effects', 'cannibalization', ['sales-promotion-effects', 'cannibalization', 'purchase-acceleration', 'effect-comparison']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
     legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id]
-    ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? legacyTheme6[question.id] ?? []
+    ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? legacyTheme6[question.id]
+    ?? legacyTheme7[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)

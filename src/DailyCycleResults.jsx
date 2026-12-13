@@ -56,6 +56,12 @@ const labels = {
   'consumer-price-roles': '消費者から見た価格の役割',
   'pricing-methods': '価格設定の手法',
   'pricing-tactics': '心理的価格と製品ライン価格',
+  'consumer-response-models': '消費者反応モデル',
+  'promotion-tools': 'プロモーション手段',
+  'push-pull-strategy': 'プッシュ／プル戦略',
+  'integrated-marketing-communications': '統合型マーケティング・コミュニケーション',
+  'elaboration-likelihood-model': '精緻化見込みモデル',
+  'sales-promotion-effects': 'セールス・プロモーション効果',
 }
 
 function MissedTopics({ heading, items }) {
