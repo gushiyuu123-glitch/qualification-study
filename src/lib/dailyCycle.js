@@ -97,7 +97,7 @@ function interleave(pool) {
   return ordered
 }
 
-function eligible(question) {
+export function isDailyCycleQuestion(question) {
   return question.qualificationId === 'marketing' && question.choices.length === 4
 }
 
@@ -107,7 +107,7 @@ export function createDailyCycleSession(questions, data, now, random = Math.rand
     .map((q) => [q.id, q])).values()]
   const weakness = topicWeakness(bank, data, now)
   const lastIds = new Set(previous.map((q) => q.id))
-  const ranked = bank.filter(eligible).map((question) => {
+  const ranked = bank.filter(isDailyCycleQuestion).map((question) => {
     const { bucket, weight, cooling, age } = dailyPriority(question, data, now, weakness)
     // Exponential races give weighted sampling without replacement.
     const key = -Math.log(Math.max(Number.EPSILON, random())) / weight
@@ -143,7 +143,7 @@ export function planFollowUp(session, index, questions, data, now, random = Math
   if (later.some(exact)) return null
 
   const used = new Set(session.map((q) => q.id))
-  const alternatives = questions.filter((q) => eligible(q) && related(q) && !used.has(q.id)
+  const alternatives = questions.filter((q) => isDailyCycleQuestion(q) && related(q) && !used.has(q.id)
     && !dailyPriority(q, data, now).cooling)
   const matches = alternatives.filter(exact)
   if (!matches.length && later.some(related)) return null

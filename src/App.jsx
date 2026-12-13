@@ -7,6 +7,9 @@ import {
 import { questions } from './data/questions'
 import { createDailyCycleSession, cycleSize, planFollowUp } from './lib/dailyCycle'
 import DailyCycleResults from './DailyCycleResults'
+import MarketingMockExam, { MockExamTimer } from './MarketingMockExam.jsx'
+import QuizQuestion from './QuizQuestion.jsx'
+import useMarketingMockExam from './useMarketingMockExam.js'
 import {
   createQuizSession,
   getWeakQuestions,
@@ -35,6 +38,7 @@ const views = {
   qualification: 'qualification',
   resource: 'resource',
   quiz: 'quiz',
+  mockExam: 'mockExam',
   weakness: 'weakness',
   records: 'records',
 }
@@ -48,10 +52,11 @@ const defaultQuizConfig = {
 }
 
 function App() {
-  const [view, setView] = useState(views.home)
-  const [selectedId, setSelectedId] = useState(null)
-  const [resourceId, setResourceId] = useState(null)
   const [studyData, setStudyData] = useState(() => loadStudyData())
+  const mock = useMarketingMockExam(questions, setStudyData)
+  const [view, setView] = useState(() => mock.active ? views.mockExam : views.home)
+  const [selectedId, setSelectedId] = useState(() => mock.active ? 'marketing' : null)
+  const [resourceId, setResourceId] = useState(null)
   const [quizConfig, setQuizConfig] = useState(defaultQuizConfig)
   const [quizSession, setQuizSession] = useState([])
   const [isDaily, setIsDaily] = useState(false)
@@ -137,6 +142,11 @@ function App() {
     scrollTop()
   }
 
+  const openMockExam = () => {
+    setView(views.mockExam)
+    scrollTop()
+  }
+
   const openQuizSetup = (overrides = {}) => {
     if (!selectedQualification) return
 
@@ -209,7 +219,8 @@ function App() {
   }
 
   const goBack = () => {
-    if (view === views.resource || view === views.quiz) {
+    if (view === views.resource || view === views.quiz || view === views.mockExam) {
+      if (view === views.mockExam) mock.clearResult()
       setView(views.qualification)
       setResourceId(null)
       setQuizPhase('setup')
@@ -301,9 +312,10 @@ function App() {
     setNotice('学習データを初期化しました')
   }
 
+  const showMockTimer = view === views.mockExam && mock.active
   return (
     <div className="app-shell" data-qualification={selectedId ?? 'home'}>
-      <header className="topbar">
+      <header className={showMockTimer ? 'topbar has-mock-timer' : 'topbar'}>
         {view !== views.home ? (
           <button className="icon-button" type="button" onClick={goBack}>
             <span aria-hidden="true">←</span>
@@ -317,7 +329,9 @@ function App() {
           QUALIFY
         </button>
 
-        <span className="private-label">PRIVATE</span>
+        {showMockTimer
+          ? <MockExamTimer seconds={mock.seconds} />
+          : <span className="private-label">PRIVATE</span>}
       </header>
 
       <main className="main-content">
@@ -338,6 +352,8 @@ function App() {
             onOpenResource={openResource}
             onOpenQuiz={openQuizSetup}
             onDaily={startDaily}
+            onOpenMockExam={openMockExam}
+            mockStatus={mock.attempt?.status}
             onStartQuiz={startQuiz}
             onOpenWeakness={openWeakness}
             onOpenRecords={openRecords}
@@ -374,6 +390,21 @@ function App() {
             onToggleFlag={toggleCurrentFlag}
             onRegisterReason={registerReason}
             onBackToSetup={() => openQuizSetup()}
+          />
+        )}
+
+        {view === views.mockExam && selectedId === 'marketing' && (
+          <MarketingMockExam
+            exam={mock}
+            onStart={() => {
+              if (mock.start()) scrollTop()
+              else setNotice('模試の出題に必要な問題数が不足しています。')
+            }}
+            onNext={() => {
+              mock.dispatch({ type: 'next' })
+              scrollTop()
+            }}
+            onBack={goBack}
           />
         )}
 
@@ -522,6 +553,8 @@ function QualificationView({
   onOpenResource,
   onOpenQuiz,
   onDaily,
+  onOpenMockExam,
+  mockStatus,
   onStartQuiz,
   onOpenWeakness,
   onOpenRecords,
@@ -558,6 +591,16 @@ function QualificationView({
           <span>
             <small>練習の核</small>
             5問ランダムを始める
+          </span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
+
+      {qualification.id === 'marketing' && (
+        <button className="secondary-action mock-exam-entry" type="button" onClick={onOpenMockExam}>
+          <span>
+            {mockStatus === 'active' ? '模試に戻る' : mockStatus ? '模試結果を見る' : '模試に挑戦'}
+            <small>30問・60分・70%以上で合格圏</small>
           </span>
           <span aria-hidden="true">→</span>
         </button>
@@ -809,80 +852,14 @@ function QuizView({
   return (
     <div className="screen quiz-screen">
       {onDaily && <p className="eyebrow">今日の周回</p>}
-      <div className="question-meta">
-        <span>
-          {currentQuestion.sourceLabel} / {currentQuestion.categoryLabel}
-        </span>
-        <strong>
-          {index + 1} / {session.length}
-        </strong>
-      </div>
-
-      <article className="question-card">
-        <div className="question-label">
-          <span>{currentQuestion.number}</span>
-          {currentQuestion.demo && <em>DEMO</em>}
-        </div>
-
-        <h1>{currentQuestion.prompt}</h1>
-
-        {currentQuestion.image && (
-          <figure className="question-image">
-            <img
-              src={currentQuestion.image.src}
-              alt={currentQuestion.image.alt}
-            />
-          </figure>
-        )}
-
-        {currentQuestion.code && (
-          <pre className="code-block">
-            <code>{currentQuestion.code}</code>
-          </pre>
-        )}
-
-        <div className="choice-list">
-          {currentQuestion.choices.map((choice, choiceIndex) => {
-            const choiceText =
-              typeof choice === 'string' ? choice : choice.text
-            const isChoiceCorrect =
-              choiceIndex === currentQuestion.correctIndex
-            const isChoiceSelected = choiceIndex === selectedAnswer
-            const classNames = [
-              'choice-button',
-              isAnswered && isChoiceCorrect ? 'is-correct' : '',
-              isAnswered && isChoiceSelected && !isChoiceCorrect
-                ? 'is-wrong'
-                : '',
-              isChoiceSelected ? 'is-selected' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')
-
-            return (
-              <button
-                className={classNames}
-                type="button"
-                key={`${currentQuestion.id}-${choiceIndex}`}
-                onClick={() => onAnswer(choiceIndex)}
-                disabled={isAnswered}
-              >
-                <span className="choice-number">{choiceIndex + 1}</span>
-                <span className="choice-content">
-                  {typeof choice !== 'string' && choice.colors && (
-                    <span className="swatch-row" aria-hidden="true">
-                      {choice.colors.map((color) => (
-                        <i key={color} style={{ backgroundColor: color }} />
-                      ))}
-                    </span>
-                  )}
-                  <span>{choiceText}</span>
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </article>
+      <QuizQuestion
+        question={currentQuestion}
+        index={index}
+        total={session.length}
+        selectedAnswer={selectedAnswer}
+        onAnswer={onAnswer}
+        feedback
+      />
 
       {isAnswered && (
         <section

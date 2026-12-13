@@ -12,11 +12,11 @@ const MOCK_EXAM_SETS = new Set(['A', 'B', 'C'])
 const RUNTIME_MOCK_SET_KEY = '__QUALIFY_COLOR2_MOCK_SET__'
 const RUNTIME_REVIEW_KEY = '__QUALIFY_COLOR2_REVIEW_ONLY__'
 
-export function shuffle(items) {
+export function shuffle(items, random = Math.random) {
   const copied = [...items]
 
   for (let index = copied.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1))
+    const randomIndex = Math.floor(random() * (index + 1))
     ;[copied[index], copied[randomIndex]] = [
       copied[randomIndex],
       copied[index],
@@ -34,7 +34,10 @@ export function prepareQuestion(question) {
     question.shuffleChoices !== true ||
     question.choiceOrder
   ) return question
-  const choiceOrder = shuffle(question.choices.map((_, index) => index))
+  return withChoiceOrder(question, shuffle(question.choices.map((_, index) => index)))
+}
+
+export function withChoiceOrder(question, choiceOrder) {
   return {
     ...question,
     choices: choiceOrder.map((index) => question.choices[index]),

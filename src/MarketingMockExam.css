@@ -1,0 +1,144 @@
+.secondary-action.mock-exam-entry {
+  margin: 0 0 24px;
+}
+
+.mock-exam-entry span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.mock-exam-entry small {
+  color: #555;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.topbar.has-mock-timer {
+  grid-template-columns: 44px 1fr 106px;
+}
+
+.mock-exam-timer {
+  justify-self: end;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mock-exam-setup dl {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.mock-exam-setup .result-summary > div {
+  min-height: 84px;
+}
+
+.mock-exam-setup dt {
+  color: #555;
+  font-size: 13px;
+}
+
+.mock-exam-setup dd {
+  margin: auto 0 0;
+  font-size: clamp(16px, 5vw, 22px);
+  font-weight: 750;
+}
+
+.mock-exam-rules {
+  margin: 20px 0 24px;
+  padding-left: 1.5em;
+  color: #383838;
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.mock-exam-active .choice-button.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mock-exam-active .choice-button.is-selected .choice-number {
+  border-right-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.mock-exam-active .next-button:disabled {
+  background: #e9e9e9;
+  color: #5e5e5e;
+  cursor: default;
+}
+
+.mock-exam-results .result-summary strong {
+  font-size: clamp(16px, 5vw, 24px);
+  white-space: nowrap;
+}
+
+.mock-exam-sections {
+  margin: 0;
+  border-top: 1px solid #ddd;
+}
+
+.mock-exam-sections > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.mock-exam-sections dt {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.mock-exam-sections dd {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-exam-miss {
+  border-top: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
+
+.mock-exam-miss:last-child {
+  border-bottom: 1px solid #ddd;
+}
+
+.mock-exam-miss summary {
+  padding: 14px 0;
+  font-weight: 650;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.mock-exam-miss summary span {
+  margin-right: 4px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.mock-exam-miss dl {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px;
+  background: #f6f6f6;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mock-exam-miss dt {
+  font-weight: 750;
+}
+
+.mock-exam-miss dd {
+  margin: 0;
+}
