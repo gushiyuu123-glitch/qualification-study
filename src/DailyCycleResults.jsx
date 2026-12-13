@@ -62,6 +62,15 @@ const labels = {
   'integrated-marketing-communications': '統合型マーケティング・コミュニケーション',
   'elaboration-likelihood-model': '精緻化見込みモデル',
   'sales-promotion-effects': 'セールス・プロモーション効果',
+  'distribution-forms': '流通の形態',
+  'merchant-functions': '商業者の存在意義',
+  'wheel-of-retailing': '小売の輪仮説',
+  'retail-vacuum': '真空地帯仮説',
+  hhi: 'HHI',
+  'channel-structure': 'チャネル構造',
+  'distribution-intensity': 'チャネルの開放度',
+  'channel-conflict': '製造業者と流通業者の対立',
+  'channel-power': 'チャネル・パワー',
 }
 
 function MissedTopics({ heading, items }) {

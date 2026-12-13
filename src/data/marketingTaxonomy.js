@@ -72,6 +72,16 @@ export const marketingConcepts = {
   'integrated-marketing-communications': ['receiver-view', 'long-term-effect', 'integrated-touchpoints', 'strategic-integration', 'purchase-history-data', 'imc-comparison'],
   'elaboration-likelihood-model': ['central-processing', 'peripheral-processing', 'motivation', 'ability-knowledge', 'message-content', 'peripheral-cues', 'processing-comparison'],
   'sales-promotion-effects': ['purchase-acceleration', 'cannibalization', 'effect-comparison'],
+  'distribution-forms': ['direct-distribution', 'indirect-distribution', 'merchant', 'commerce', 'form-comparison'],
+  'merchant-functions': ['transaction-reduction', 'information-condensation', 'inventory-pooling', 'function-comparison'],
+  'wheel-of-retailing': ['low-cost-entry', 'imitation', 'price-competition', 'service-upgrade', 'cycle'],
+  'retail-vacuum': ['price-service-tradeoff', 'mid-price-mid-service', 'vacuum-opportunity', 'theory-comparison'],
+  'hhi': ['squared-share-sum', 'calculation', 'concentration', 'maximum-value', 'market-comparison'],
+  'channel-strategy': ['channel-definition', 'channel-design', 'channel-management', 'retail-format-selection', 'design-management-comparison'],
+  'channel-structure': ['length', 'width', 'width-length-relation', 'structure-comparison'],
+  'distribution-intensity': ['intensive-distribution', 'selective-distribution', 'exclusive-distribution', 'product-type-mapping', 'control-tradeoff'],
+  'channel-conflict': ['sales-terms', 'market-risk-sharing', 'assortment-conflict', 'conflict-comparison'],
+  'channel-power': ['market-dominance', 'power-bases', 'economic-power-base', 'non-economic-power-base', 'expertise', 'legitimacy', 'identification', 'transaction-dependence', 'sales-dependence', 'purchase-dependence', 'power-comparison'],
 }
 
 const legacyTheme1 = {
@@ -155,13 +165,27 @@ const legacyTheme7 = {
   'marketing-theme-7-058': ['sales-promotion-effects', 'cannibalization', ['sales-promotion-effects', 'cannibalization', 'purchase-acceleration', 'effect-comparison']],
 }
 
+const legacyTheme8 = {
+  'marketing-theme-8-059': ['distribution-forms', 'form-comparison', ['distribution-forms', 'form-comparison', 'direct-distribution', 'indirect-distribution', 'merchant', 'commerce']],
+  'marketing-theme-8-060': ['merchant-functions', 'function-comparison', ['merchant-functions', 'function-comparison', 'transaction-reduction', 'information-condensation', 'inventory-pooling']],
+  'marketing-theme-8-061': ['wheel-of-retailing', 'cycle', ['wheel-of-retailing', 'cycle', 'low-cost-entry', 'imitation', 'price-competition', 'service-upgrade']],
+  'marketing-theme-8-062': ['retail-vacuum', 'theory-comparison', ['retail-vacuum', 'theory-comparison', 'price-service-tradeoff', 'mid-price-mid-service', 'vacuum-opportunity']],
+  'marketing-theme-8-063': ['hhi', 'calculation', ['hhi', 'calculation', 'squared-share-sum', 'concentration', 'maximum-value']],
+  'marketing-theme-8-064': ['channel-strategy', 'design-management-comparison', ['channel-strategy', 'design-management-comparison', 'channel-definition', 'channel-design', 'channel-management', 'retail-format-selection']],
+  'marketing-theme-8-065': ['channel-structure', 'structure-comparison', ['channel-structure', 'structure-comparison', 'length', 'width']],
+  'marketing-theme-8-066': ['distribution-intensity', 'product-type-mapping', ['distribution-intensity', 'product-type-mapping', 'intensive-distribution', 'selective-distribution', 'exclusive-distribution', 'width-length-relation']],
+  'marketing-theme-8-067': ['channel-conflict', 'conflict-comparison', ['channel-conflict', 'conflict-comparison', 'sales-terms', 'market-risk-sharing', 'assortment-conflict']],
+  'marketing-theme-8-068': ['channel-power', 'power-bases', ['channel-power', 'power-bases', 'economic-power-base', 'non-economic-power-base', 'expertise', 'legitimacy', 'identification']],
+  'marketing-theme-8-069': ['channel-power', 'transaction-dependence', ['channel-power', 'transaction-dependence', 'sales-dependence', 'purchase-dependence', 'power-comparison']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
     legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id]
     ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? legacyTheme6[question.id]
-    ?? legacyTheme7[question.id] ?? []
+    ?? legacyTheme7[question.id] ?? legacyTheme8[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
