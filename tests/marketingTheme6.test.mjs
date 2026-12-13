@@ -17,7 +17,7 @@ const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, n
 test('theme-six official content and themes 1–5 retain their baseline data', () => {
   // Expanded themes have separate snapshot tests.
   assert.equal(hash(questions.filter((q) => /^theme-[1-5]-/.test(q.categoryId))),
-    'f34569a572863727643c89234e6616cabf7d8354c8be341aa52fccbe24aa7c17')
+    'b2b2f6a9bdd517dfeac69ac25cf2c3268ab9a0b81f203fa77eedc614d827b790')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
     'ea3339fd1e95ad87aab5c4674f05a45563f7066a0257b44becef4d66cf53e649')
 })

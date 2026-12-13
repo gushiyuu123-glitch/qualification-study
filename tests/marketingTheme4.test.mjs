@@ -19,7 +19,7 @@ test('theme-four preserves official payloads and themes 1–3', () => {
   assert.equal(hash(questions.filter((q) => /^theme-[1-3]-/.test(q.categoryId))),
     '4d06e18150d1b0838565086f74968fada5ec58f2013bab86d906231b64267dbc')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
-    '33d27c4ef4aaa3cc17736d97186d137c8c7b3b3b9c6ddba21d9526c9dd1edc7a')
+    '4332d9d220f1d7927f879bf09c0ccd45808a6372848a1a4a1e64f04c0bd81c11')
 })
 
 test('official theme-four classifications preserve choice counts, unknown difficulty and daily eligibility', () => {

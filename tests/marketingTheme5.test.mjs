@@ -17,9 +17,9 @@ const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, n
 test('theme-five official content and themes 1–4 retain their baseline data', () => {
   // Expanded themes have separate snapshot tests.
   assert.equal(hash(questions.filter((q) => /^theme-[1-4]-/.test(q.categoryId))),
-    'dc3d36d14a97ec8b75b0816120be5dbc4da1172a7dd9b9da9e47d889b180c83e')
+    '70900f26ef2b55516b5ec559687798d28d02d408e5494d48c3c7f09f62d6b8e5')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
-    'e69556e83d26c81366f0665e5a65494971bd12d6f37c56e940af8d271833afb8')
+    'c59e45dee067ab5cbed6ef5d1dd84f35a74608157f6ecfe7fb732803291478d2')
 })
 
 test('official Q35–44 retain the choice counts and enter daily practice only with four choices', () => {

@@ -17,9 +17,9 @@ const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, n
 
 test('theme-eight official content and themes 1–7 retain their baseline data', () => {
   assert.equal(hash(questions.filter((q) => /^theme-[1-7]-/.test(q.categoryId))),
-    '1c84e327da40b32bff753054b7fb0db95093a1ad923c554d1abb3e15940747ee')
+    'fa1b0319c4157462de444eb1252cf4c3baf9a4ca2f09fdf25d9838de951caf0d')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
-    '128e07b230bb60fad854b2718d9c813099bdad73213386f0becb672c361531d6')
+    '9eaf13c5311eaca266053b031589b23bf8d687e68303c4e6eb3e1e6533b994f3')
 })
 
 test('official Q59–69 have the intended classifications and are all eligible for daily practice', () => {

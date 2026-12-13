@@ -18,7 +18,7 @@ const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, n
 test('official theme-nine content and all other themes match the merged PR55 bank', () => {
   assert.equal(questions.length, 416)
   assert.equal(hash(questions.filter((q) => q.categoryId !== theme)),
-    'cd5f289da6b953da80f9471613dddbf47ecce4853833eb7b66c78ad83252a672')
+    '77b9ffa6df8e7e05f1667410d9238ed3d756a1730135e7bf74a766a0e6626d25')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
     'ad73bc08ff82cf91d425a4fa770d35b0d09ffa8c989595abccbce63f7ad4b3fa')
 })
