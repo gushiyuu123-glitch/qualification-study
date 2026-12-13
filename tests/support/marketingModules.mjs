@@ -43,6 +43,7 @@ export async function loadMarketingModules() {
     questions: data.questions,
     taxonomy: await evaluate('src/data/marketingTaxonomy.js'),
     engine: await evaluate('src/lib/quizEngine.js'),
+    daily: await evaluate('src/lib/dailyCycle.js'),
     store: await evaluate('src/lib/studyStore.js'),
     qualifications: (await evaluate('src/data/qualifications.js')).qualifications,
     context, localStorage, downloads,

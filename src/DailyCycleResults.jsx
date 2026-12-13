@@ -1,0 +1,47 @@
+import { marketingDomains } from './data/marketingTaxonomy'
+import { cycleMistakes } from './lib/dailyCycle'
+
+const labels = {
+  ...Object.fromEntries(marketingDomains.map(({ id, label }) => [id, label])),
+  'marketing-concept': 'マーケティング・コンセプト',
+  stp: 'STP',
+  segmentation: 'セグメンテーション',
+  targeting: 'ターゲティング',
+  positioning: 'ポジショニング',
+  'marketing-mix': 'マーケティング・ミックス',
+  'four-cs': '4C',
+  'marketing-management': 'マーケティング・マネジメント',
+  'environment-analysis': '環境分析',
+  'five-forces': '5つの競争要因',
+  swot: 'SWOT分析',
+  'ansoff-matrix': '製品―市場マトリックス',
+  ppm: 'PPM',
+  'generic-strategies': '3つの基本戦略',
+  'market-position-strategy': '市場地位別の競争戦略',
+  'business-definition': '事業定義',
+}
+
+function MissedTopics({ heading, items }) {
+  if (!items.length) return null
+  return (
+    <section className="daily-misses">
+      <div className="section-heading"><h2>{heading}</h2><span>誤答数</span></div>
+      <dl>
+        {items.map(([key, count]) => (
+          <div key={key}><dt>{labels[key] ?? key}</dt><dd>{count}問</dd></div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+export default function DailyCycleResults({ session, results }) {
+  const { domains, concepts } = cycleMistakes(session, results)
+  if (!domains.length) return <p className="daily-misses">全問正解です。今回の誤答はありません。</p>
+  return (
+    <>
+      <MissedTopics heading="今回つまずいた領域" items={domains} />
+      <MissedTopics heading="復習したい概念" items={concepts} />
+    </>
+  )
+}

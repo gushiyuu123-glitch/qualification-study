@@ -306,6 +306,66 @@
   font-size: 20px;
 }
 
+.daily-actions {
+  margin-bottom: 24px;
+}
+
+.daily-actions .primary-action {
+  margin-bottom: 0;
+}
+
+.daily-actions .primary-action span:first-child {
+  font-size: 21px;
+}
+
+.daily-actions .primary-action small {
+  color: white;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.daily-actions .secondary-action {
+  margin-top: 0;
+}
+
+.result-summary.daily-summary {
+  margin-bottom: 20px;
+}
+
+.result-summary.daily-summary > div {
+  min-height: 80px;
+}
+
+.daily-misses {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+
+.daily-misses .section-heading {
+  margin-bottom: 8px;
+}
+
+.daily-misses dl {
+  margin: 0;
+}
+
+.daily-misses dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid #e8e8e8;
+}
+
+.daily-misses dd {
+  margin-left: 12px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.daily-summary strong small {
+  font-size: 14px;
+}
+
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
