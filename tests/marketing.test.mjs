@@ -6,17 +6,17 @@ import { loadMarketingModules } from './support/marketingModules.mjs'
 const plain = (value) => JSON.parse(JSON.stringify(value))
 const config = { qualificationId: 'marketing', sourceId: 'all', categoryId: 'all', mode: 'all', count: 'all' }
 
-test('registration keeps 76 legacy questions and 32 theme-one originals alongside 33 theme-two originals', async () => {
+test('registration keeps 76 legacy questions and 100 originals across themes one through three', async () => {
   const { questions, qualifications } = await loadMarketingModules()
-  assert.equal(questions.length, 141)
-  assert.equal(new Set(questions.map((q) => q.id)).size, 141)
-  assert.equal(new Set(questions.map((q) => q.prompt)).size, 141)
+  assert.equal(questions.length, 176)
+  assert.equal(new Set(questions.map((q) => q.id)).size, questions.length)
+  assert.equal(new Set(questions.map((q) => q.prompt)).size, questions.length)
   const marketing = qualifications.find((q) => q.id === 'marketing')
   assert.equal(marketing.categories.length, 9)
-  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,6,12,10,7,7,11,7')
+  assert.deepEqual(marketing.categories.map((category) => questions.filter((q) => q.categoryId === category.id).length).join(','), '42,39,41,12,10,7,7,11,7')
   assert.equal(questions.filter((q) => q.sourceId === 'official-workbook').length, 76)
   const originals = questions.filter((q) => q.sourceId === 'marketing-original')
-  assert.equal(originals.length, 65)
+  assert.equal(originals.length, 100)
   const theme1Originals = originals.filter((q) => q.categoryId === 'theme-1-basic-market')
   assert.equal(theme1Originals.length, 32)
   assert.equal(new Set(theme1Originals.map((q) => q.marketing.format)).size, 8)
@@ -45,7 +45,7 @@ test('taxonomy resolves all ten domains and six sections without guessing unasse
     assert.equal(q.marketing.section, domain.section)
     assert.equal(q.categoryId, domain.theme)
     assert.equal(q.marketing.theme, domain.theme)
-    if (['theme-1-basic-market', 'theme-2-strategic-marketing'].includes(q.categoryId)) {
+    if (['theme-1-basic-market', 'theme-2-strategic-marketing', 'theme-3-marketing-research'].includes(q.categoryId)) {
       assert.ok(taxonomy.marketingConcepts[q.marketing.concept].includes(q.marketing.subConcept))
     } else {
       assert.equal(q.marketing.concept, null)
@@ -99,7 +99,7 @@ test('sessions filter source/theme and never duplicate questions; history retain
   const filtered = (mode) => engine.filterQuestions(questions, data, { ...config, mode }).map((q) => q.id)
   assert.deepEqual(plain(filtered('mistakes')), [added.id])
   assert.deepEqual(plain(filtered('flagged')), [old.id])
-  assert.equal(filtered('unanswered').length, 139)
+  assert.equal(filtered('unanswered').length, questions.length - 2)
   assert.ok(!filtered('unanswered').includes(old.id))
   assert.ok(!filtered('unanswered').includes(added.id))
   const summary = engine.summarizeStudyData(data, questions)
@@ -145,7 +145,7 @@ test('old/new records survive saving, reload, v1 import and v2 backup/export inc
   const restoredV1 = await store.importStudyData({ text: async () => JSON.stringify(legacy) })
   assert.deepEqual(plain(restoredV1), legacy)
   assert.equal(store.getRecord(restoredV1, shown.id).attempts, 0)
-  assert.equal(engine.filterQuestions(questions, restoredV1, { ...config, mode: 'unanswered' }).length, 140)
+  assert.equal(engine.filterQuestions(questions, restoredV1, { ...config, mode: 'unanswered' }).length, questions.length - 1)
 })
 
 test('existing records can group fine-grained weaknesses without changing storage', async () => {

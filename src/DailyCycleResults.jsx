@@ -19,6 +19,13 @@ const labels = {
   'generic-strategies': '3つの基本戦略',
   'market-position-strategy': '市場地位別の競争戦略',
   'business-definition': '事業定義',
+  'research-process': 'リサーチの目的と手順',
+  'research-design': 'リサーチ・デザイン',
+  'exploratory-methods': '探索的リサーチの手法',
+  'data-collection': 'データ収集と標本抽出',
+  'measurement-scales': '測定尺度',
+  'hypothesis-testing': '統計的検定の考え方',
+  'statistical-analysis': '統計分析手法',
 }
 
 function MissedTopics({ heading, items }) {

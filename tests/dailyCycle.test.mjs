@@ -25,13 +25,13 @@ const priority = (record) => daily.dailyPriority(bank[0], history([bank[0]], rec
 const draw = (items, data = empty, previous = []) =>
   daily.createDailyCycleSession(items, data, now, fixed, previous)
 
-test('daily practice preserves the merged 141 questions including themes 1 and 2', () => {
-  assert.equal(questions.length, 141)
+test('daily practice preserves the question bank outside theme 3', () => {
   assert.equal(questions.filter((q) => q.categoryId.startsWith('theme-1-')).length, 42)
   assert.equal(questions.filter((q) => q.categoryId.startsWith('theme-2-')).length, 39)
   draw(questions).forEach(engine.prepareQuestion)
-  assert.equal(createHash('sha256').update(JSON.stringify(questions)).digest('hex'),
-    '011fbfc96d2fa1fa7ce5ccb8c9bf442e357d3dc8f9a15b93998a948ef325332c')
+  const otherThemes = questions.filter((q) => q.categoryId !== 'theme-3-marketing-research')
+  assert.equal(createHash('sha256').update(JSON.stringify(otherThemes)).digest('hex'),
+    'b067272238b083b5bab015af4db520ae52a4b424c5f1bf9b2ac34ec18977c04f')
 })
 
 test('unseen, recent mistakes and due mistakes outrank practiced items', () => {
@@ -88,7 +88,7 @@ test('subConcept adds a stronger signal than a shared concept or domain alone', 
 })
 
 test('all nine themes contribute four-choice items and null concepts share domain weakness', () => {
-  assert.equal(bank.length, 130)
+  assert.equal(bank.length, 165)
   const later = bank.filter((q) => !q.marketing.concept)
   const [q, peer] = later.filter((item) => item.categoryId === later[0].categoryId)
   const data = history([q], wrong(2))
