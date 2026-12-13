@@ -14,10 +14,10 @@ const config = { qualificationId: 'marketing', sourceId: 'marketing-original', c
 const hash = (items) => createHash('sha256').update(JSON.stringify(items)).digest('hex')
 const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, now, () => 0.5)
 
-test('theme-five official content and themes 1–4 and 9 retain their baseline data', () => {
+test('theme-five official content and themes 1–4 retain their baseline data', () => {
   // Expanded themes have separate snapshot tests.
-  assert.equal(hash(questions.filter((q) => !/^theme-[5678]-/.test(q.categoryId))),
-    'f6dac50813ef44325c937327ec94828318575aed15ac3df827621ce6af78183b')
+  assert.equal(hash(questions.filter((q) => /^theme-[1-4]-/.test(q.categoryId))),
+    'dc3d36d14a97ec8b75b0816120be5dbc4da1172a7dd9b9da9e47d889b180c83e')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
     'e69556e83d26c81366f0665e5a65494971bd12d6f37c56e940af8d271833afb8')
 })

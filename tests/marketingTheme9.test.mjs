@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import test from 'node:test'
+import vm from 'node:vm'
+import { loadMarketingModules } from './support/marketingModules.mjs'
+
+const { questions, taxonomy, daily, store, engine, downloads, context } = await loadMarketingModules()
+const theme = 'theme-9-service-marketing'
+const selected = questions.filter((q) => q.categoryId === theme)
+const official = selected.filter((q) => q.sourceId === 'official-workbook')
+const originals = selected.filter((q) => q.sourceId === 'marketing-original')
+const empty = store.createEmptyStudyData()
+const now = new Date('2026-12-13T00:00:00Z')
+const config = { qualificationId: 'marketing', sourceId: 'marketing-original', categoryId: theme, mode: 'all', count: 'all' }
+const hash = (items) => createHash('sha256').update(JSON.stringify(items)).digest('hex')
+const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, now, () => 0.5)
+
+test('official theme-nine content and all other themes match the merged PR55 bank', () => {
+  assert.equal(questions.length, 416)
+  assert.equal(hash(questions.filter((q) => q.categoryId !== theme)),
+    'cd5f289da6b953da80f9471613dddbf47ecce4853833eb7b66c78ad83252a672')
+  assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
+    'ad73bc08ff82cf91d425a4fa770d35b0d09ffa8c989595abccbce63f7ad4b3fa')
+})
+
+test('official Q70–76 have content-specific classifications and remain eligible for daily practice', () => {
+  const expected = [
+    ['070', 'service-spectrum', 'spectrum-position'],
+    ['071', 'service-quality', 'search-quality'],
+    ['072', 'service-characteristics', 'inseparability-collaboration'],
+    ['073', 'service-strategy-types', 'rule-open'],
+    ['074', 'service-encounter', 'empowerment'],
+    ['075', 'service-profit-chain', 'employee-satisfaction'],
+    ['076', 'service-triangle', 'triangle-comparison'],
+  ]
+  assert.equal(official.length, expected.length)
+  for (const [suffix, concept, subConcept] of expected) {
+    const q = official.find((item) => item.id === `marketing-theme-9-${suffix}`)
+    assert.equal(q.choices.length, 4)
+    assert.equal(q.marketing.concept, concept)
+    assert.equal(q.marketing.subConcept, subConcept)
+    assert.equal(q.marketing.difficulty, null)
+  }
+  assert.deepEqual([...draw(official).map((q) => q.id)].sort(), expected.map(([suffix]) => `marketing-theme-9-${suffix}`))
+})
+
+test('40 four-choice originals cover all service topics with balanced canonical answer positions', () => {
+  assert.equal(selected.length, 47)
+  assert.equal(originals.length, 40)
+  assert.equal(engine.filterQuestions(questions, empty, config).length, 40)
+  assert.equal(new Set(questions.map((q) => q.id)).size, questions.length)
+  assert.equal(new Set(questions.map((q) => q.prompt)).size, questions.length)
+  const coverage = new Map()
+  const counts = {}
+  const positions = [0, 0, 0, 0]
+  for (const q of selected) {
+    const { concept, subConcept, domain, section, tags, difficulty } = q.marketing
+    assert.equal(q.marketing.theme, theme)
+    assert.equal(domain, 'service-marketing')
+    assert.equal(section, 6)
+    assert.ok(taxonomy.marketingConcepts[concept]?.includes(subConcept))
+    if (q.sourceKind !== 'original') continue
+    assert.match(q.id, /^marketing-original-theme-9-\d{3}$/)
+    assert.equal(q.type, 'choice')
+    assert.equal(q.choices.length, 4)
+    assert.equal(new Set(q.choices).size, 4)
+    assert.ok(Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4)
+    assert.equal(q.shuffleChoices, true)
+    assert.ok(difficulty === 2 || difficulty === 3)
+    positions[q.correctIndex]++
+    counts[concept] = (counts[concept] ?? 0) + 1
+    const topics = coverage.get(concept) ?? new Set()
+    for (const topic of [subConcept, ...tags]) topics.add(topic)
+    coverage.set(concept, topics)
+  }
+  assert.deepEqual(positions, [10, 10, 10, 10])
+  assert.deepEqual(counts, {
+    'service-spectrum': 4, 'service-characteristics': 3, 'service-quality': 4, 'service-strategy-types': 7,
+    'service-encounter': 5, 'service-profit-chain': 5, 'service-triangle': 8, 'service-package': 4,
+  })
+  for (const [concept, covered] of coverage) {
+    for (const topic of taxonomy.marketingConcepts[concept]) {
+      assert.ok(covered.has(topic), `${concept}/${topic}`)
+    }
+  }
+})
+
+test('every new theme-nine item can be selected without duplicate IDs in a thirty-question round', () => {
+  for (const q of originals) {
+    const data = store.recordAnswer(empty, q.id, (q.correctIndex + 1) % 4, false)
+    data.records[q.id].lastAnsweredAt = '2026-12-11T00:00:00Z'
+    const session = draw(questions, data)
+    assert.equal(session.length, 30)
+    assert.equal(new Set(session.map((item) => item.id)).size, 30)
+    assert.ok(session.some((item) => item.id === q.id), q.id)
+  }
+})
+
+test('a missed empowerment case raises concept and subConcept priority and schedules a distinct related case', () => {
+  const missed = originals.find((q) => q.id.endsWith('-022'))
+  const peer = originals.find((q) => q.id.endsWith('-023'))
+  const sameConcept = originals.find((q) => q.id.endsWith('-019'))
+  const sameDomain = originals.find((q) => q.id.endsWith('-001'))
+  const data = store.recordAnswer(empty, missed.id, (missed.correctIndex + 1) % 4, false)
+  data.records[missed.id].lastAnsweredAt = '2026-12-12T00:00:00Z'
+  const weaknesses = daily.topicWeakness(questions, data, now)
+  const weight = (q) => daily.dailyPriority(q, data, now, weaknesses).weight
+  assert.ok(weight(peer) > weight(sameConcept))
+  assert.ok(weight(sameConcept) > weight(sameDomain))
+  assert.ok(weight(sameDomain) > daily.dailyPriority(sameDomain, data, now).weight)
+  const round = [missed, ...questions.filter((q) => q.categoryId !== theme && q.choices.length === 4).slice(0, 29)]
+  const followUp = daily.planFollowUp(round, 0, questions, data, now, () => 0)
+  assert.equal(followUp.question.id, peer.id)
+  assert.ok(followUp.slot >= 15 && followUp.slot < 30)
+})
+
+test('shuffle preserves the correct answer and canonical answer index on all new items', () => {
+  const snapshot = hash(originals)
+  for (const random of [0, 0.45, 0.9]) {
+    vm.runInContext(`Math.random = () => ${random}`, context)
+    for (const q of originals) {
+      const shown = engine.prepareQuestion(q)
+      assert.equal(shown.choices[shown.correctIndex], q.choices[q.correctIndex])
+      assert.equal(engine.originalAnswerIndex(shown, shown.correctIndex), q.correctIndex)
+    }
+  }
+  assert.equal(hash(originals), snapshot)
+})
+
+test('canonical answers, streak, flags, reasons, due dates and backups retain their behavior', async () => {
+  const [legacyQuestion] = official
+  const [added, unseen] = originals
+  const old = store.recordAnswer(empty, legacyQuestion.id, legacyQuestion.correctIndex, true)
+  const imported = await store.importStudyData(new Blob([JSON.stringify(old)]))
+  const shown = engine.prepareQuestion(added)
+  const wrongIndex = engine.originalAnswerIndex(shown, (shown.correctIndex + 1) % 4)
+  let data = store.recordAnswer(imported, added.id, added.correctIndex, true)
+  assert.equal(data.records[added.id].streak, 1)
+  data = store.recordAnswer(data, added.id, wrongIndex, false)
+  data = store.addMistakeReason(data, added.id, 'confusion')
+  data.records[added.id].lastAnsweredAt = '2026-12-12T00:00:00Z'
+  assert.equal(data.records[added.id].streak, 0)
+  assert.equal(store.isReviewDue(data.records[added.id], new Date('2026-12-12T23:59:59Z')), false)
+  assert.ok(store.isReviewDue(data.records[added.id], now))
+  store.saveStudyData(store.toggleFlag(data, added.id))
+  const saved = store.loadStudyData()
+  assert.equal(saved.records[added.id].flagged, true)
+  store.exportStudyData(saved)
+  store.clearStudyData()
+  const restored = await store.importStudyData(downloads.at(-1))
+  assert.equal(restored.records[legacyQuestion.id].lastAnswer, legacyQuestion.correctIndex)
+  assert.equal(restored.records[added.id].lastAnswer, wrongIndex)
+  assert.equal(restored.records[added.id].reasons.confusion, 1)
+  assert.equal(restored.records[added.id].streak, 0)
+  const filter = (mode) => [...engine.filterQuestions([legacyQuestion, added, unseen], restored, { ...config, mode }).map((q) => q.id)]
+  assert.deepEqual(filter('all'), [added.id, unseen.id])
+  assert.deepEqual(filter('unanswered'), [unseen.id])
+  assert.deepEqual(filter('flagged'), [added.id])
+  assert.deepEqual(filter('mistakes'), [added.id])
+})

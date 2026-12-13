@@ -15,10 +15,9 @@ const config = { qualificationId: 'marketing', sourceId: 'marketing-original', c
 const hash = (items) => createHash('sha256').update(JSON.stringify(items)).digest('hex')
 const draw = (bank, data = empty) => daily.createDailyCycleSession(bank, data, now, () => 0.5)
 
-test('official theme-eight payload and other themes equal the merged PR54 bank', () => {
-  assert.equal(questions.length, 376)
-  assert.equal(hash(questions.filter((q) => q.categoryId !== theme)),
-    '88b27ccc5b5f968ccf69d63da2b202d33d192d1394b760657d138fb8ad05a805')
+test('theme-eight official content and themes 1–7 retain their baseline data', () => {
+  assert.equal(hash(questions.filter((q) => /^theme-[1-7]-/.test(q.categoryId))),
+    '1c84e327da40b32bff753054b7fb0db95093a1ad923c554d1abb3e15940747ee')
   assert.equal(hash(official.map(({ marketing: _metadata, ...q }) => q)),
     '128e07b230bb60fad854b2718d9c813099bdad73213386f0becb672c361531d6')
 })

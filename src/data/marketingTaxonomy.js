@@ -82,6 +82,14 @@ export const marketingConcepts = {
   'distribution-intensity': ['intensive-distribution', 'selective-distribution', 'exclusive-distribution', 'product-type-mapping', 'control-tradeoff'],
   'channel-conflict': ['sales-terms', 'market-risk-sharing', 'assortment-conflict', 'conflict-comparison'],
   'channel-power': ['market-dominance', 'power-bases', 'economic-power-base', 'non-economic-power-base', 'expertise', 'legitimacy', 'identification', 'transaction-dependence', 'sales-dependence', 'purchase-dependence', 'power-comparison'],
+  'service-spectrum': ['tangibility-intangibility', 'spectrum-position', 'mixed-offering', 'service-dominant-logic'],
+  'service-characteristics': ['intangibility', 'variability', 'inseparability-collaboration', 'perishability'],
+  'service-quality': ['search-quality', 'experience-quality', 'credence-quality', 'process-quality', 'quality-comparison'],
+  'service-strategy-types': ['rule-service', 'process-service', 'club-service', 'open-service', 'rule-club', 'process-club', 'rule-open', 'process-open', 'type-comparison'],
+  'service-encounter': ['moment-of-truth', 'customer-contact', 'service-quality-at-contact', 'empowerment'],
+  'service-profit-chain': ['employee-satisfaction', 'employee-retention-productivity', 'service-value', 'customer-satisfaction', 'customer-loyalty', 'growth-profitability', 'chain-order'],
+  'service-triangle': ['external-marketing', 'internal-marketing', 'interactive-marketing', 'triangle-comparison'],
+  'service-package': ['tangible-ownership', 'tangible-use', 'information-ownership', 'information-use', 'service-use', 'package-comparison'],
 }
 
 const legacyTheme1 = {
@@ -179,13 +187,23 @@ const legacyTheme8 = {
   'marketing-theme-8-069': ['channel-power', 'transaction-dependence', ['channel-power', 'transaction-dependence', 'sales-dependence', 'purchase-dependence', 'power-comparison']],
 }
 
+const legacyTheme9 = {
+  'marketing-theme-9-070': ['service-spectrum', 'spectrum-position', ['service-spectrum', 'spectrum-position', 'tangibility-intangibility']],
+  'marketing-theme-9-071': ['service-quality', 'search-quality', ['service-quality', 'search-quality', 'experience-quality', 'credence-quality', 'process-quality', 'quality-comparison']],
+  'marketing-theme-9-072': ['service-characteristics', 'inseparability-collaboration', ['service-characteristics', 'inseparability-collaboration', 'variability']],
+  'marketing-theme-9-073': ['service-strategy-types', 'rule-open', ['service-strategy-types', 'rule-open', 'rule-service', 'open-service', 'type-comparison']],
+  'marketing-theme-9-074': ['service-encounter', 'empowerment', ['service-encounter', 'empowerment', 'moment-of-truth', 'customer-contact', 'service-quality-at-contact']],
+  'marketing-theme-9-075': ['service-profit-chain', 'employee-satisfaction', ['service-profit-chain', 'employee-satisfaction', 'employee-retention-productivity', 'service-value', 'customer-satisfaction', 'customer-loyalty', 'growth-profitability', 'chain-order']],
+  'marketing-theme-9-076': ['service-triangle', 'triangle-comparison', ['service-triangle', 'triangle-comparison', 'external-marketing', 'internal-marketing', 'interactive-marketing']],
+}
+
 export function withMarketingMetadata(question) {
   if (question.qualificationId !== 'marketing') return question
   const existing = question.marketing ?? {}
   const [concept = null, subConcept = null, tags] =
     legacyTheme1[question.id] ?? legacyTheme2[question.id] ?? legacyTheme3[question.id]
     ?? legacyTheme4[question.id] ?? legacyTheme5[question.id] ?? legacyTheme6[question.id]
-    ?? legacyTheme7[question.id] ?? legacyTheme8[question.id] ?? []
+    ?? legacyTheme7[question.id] ?? legacyTheme8[question.id] ?? legacyTheme9[question.id] ?? []
   const domainId = existing.domain ?? (
     question.categoryId === 'theme-1-basic-market'
       ? (concept === 'environment-analysis' ? 'market-environment' : concept ? 'basic-concepts' : null)
