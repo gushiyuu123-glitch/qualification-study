@@ -1,7 +1,43 @@
+const fillBlankMarkers = '①②③④⑤⑥⑦⑧⑨⑩'
+
+function splitFillBlankChoice(choiceText) {
+  const parts = choiceText
+    .split(new RegExp(`[　\\s]+(?=[${fillBlankMarkers}])`, 'u'))
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+  return parts.length > 1 ? parts : null
+}
+
+function FillBlankChoice({ text }) {
+  const parts = splitFillBlankChoice(text)
+  if (!parts) return <span>{text}</span>
+
+  return (
+    <span className="fill-blank-choice">
+      {parts.map((part) => {
+        const marker = part[0]
+        const value = fillBlankMarkers.includes(marker)
+          ? part.slice(1).trim()
+          : part
+
+        return (
+          <span className="fill-blank-choice-row" key={part}>
+            <strong>{fillBlankMarkers.includes(marker) ? marker : ''}</strong>
+            <span>{value}</span>
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
 export default function QuizQuestion({
   question, index, total, selectedAnswer, onAnswer, feedback = false, disabled = false, headingRef,
 }) {
   const showCorrectness = feedback && selectedAnswer !== null
+  const promptLayout = question.promptLayout
+  const isFillBlank = promptLayout?.kind === 'fill-blank'
 
   return (
     <>
@@ -14,13 +50,23 @@ export default function QuizQuestion({
         </strong>
       </div>
 
-      <article className="question-card">
+      <article className={`question-card${isFillBlank ? ' is-fill-blank' : ''}`}>
         <div className="question-label">
           <span>{question.number}</span>
           {question.demo && <em>DEMO</em>}
         </div>
 
-        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{question.prompt}</h1>
+        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+          {isFillBlank ? promptLayout.instruction : question.prompt}
+        </h1>
+
+        {isFillBlank && (
+          <div className="fill-blank-prompt" aria-label={question.prompt}>
+            {promptLayout.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        )}
 
         {question.image && (
           <figure className="question-image">
@@ -72,7 +118,9 @@ export default function QuizQuestion({
                       ))}
                     </span>
                   )}
-                  <span>{choiceText}</span>
+                  {isFillBlank
+                    ? <FillBlankChoice text={choiceText} />
+                    : <span>{choiceText}</span>}
                 </span>
               </button>
             )
