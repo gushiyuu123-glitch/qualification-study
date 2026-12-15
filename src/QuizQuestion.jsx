@@ -2,7 +2,7 @@ const fillBlankMarkers = '①②③④⑤⑥⑦⑧⑨⑩'
 
 function splitFillBlankChoice(choiceText) {
   const parts = choiceText
-    .split(new RegExp(`[　\\s]+(?=[${fillBlankMarkers}])`, 'u'))
+    .split(new RegExp(`[\\u3000\\s]+(?=[${fillBlankMarkers}])`, 'u'))
     .map((part) => part.trim())
     .filter(Boolean)
 
