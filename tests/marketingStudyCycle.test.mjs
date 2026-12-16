@@ -16,43 +16,69 @@ const record = (correct, wrong, fields = {}) => ({
   lastResult: 'correct', lastAnsweredAt: '2026-12-12T00:00:00.000Z', ...fields,
 })
 
-for (const [sourceId, total] of [[official, 76], [original, 340]]) {
-  test(sourceId + ' covers every question, taking every unseen question before repeats', () => {
-    let data = empty
-    const seen = new Set()
-    const other = fromSource(sourceId === official ? original : official)[0]
-    const foreign = { ...fromSource(sourceId)[0], id: 'some-other-qualification', qualificationId: 'color-2' }
-    const bank = [...questions, questions[0], foreign]
-    assert.deepEqual({ ...marketingCycleProgress(bank, data, sourceId) }, { total, answered: 0, weak: 0 })
+test('textbook draws 30 random questions from all 76 official questions regardless of answer history', () => {
+  const textbook = fromSource(official)
+  const eligible = new Set(ids(textbook))
+  const foreign = { ...textbook[0], id: 'some-other-qualification', qualificationId: 'color-2' }
+  const bank = [...questions, textbook[0], foreign]
+  const answered = store.recordAnswer(empty, textbook[0].id, textbook[0].correctIndex, true)
+  const drawTextbook = (data, random) => createMarketingStudyCycle(bank, data, { sourceId: official }, random)
 
-    while (seen.size < total) {
-      const session = createMarketingStudyCycle(bank, data, { sourceId })
-      assert.equal(session.length, 30)
-      assert.equal(new Set(ids(session)).size, 30)
-      assert.ok(session.every((question) => question.sourceId === sourceId && question.qualificationId === 'marketing'))
-      const priorityCount = Math.min(30, total - seen.size)
-      assert.ok(session.slice(0, priorityCount).every(({ id }) => !seen.has(id)))
-      assert.ok(session.slice(priorityCount).every(({ id }) => seen.has(id)))
-      for (const question of session) {
-        data = store.recordAnswer(data, question.id, question.correctIndex, true)
-        seen.add(question.id)
-      }
+  assert.equal(eligible.size, 76)
+  assert.equal(textbook.filter(({ choices }) => choices.length !== 4).length, 11)
+  assert.deepEqual(progress(answered, official), { total: 76, answered: 1, weak: 0 })
+  const firstDraw = ids(drawTextbook(empty, () => 0.99))
+  assert.ok(firstDraw.includes(textbook[0].id))
+  assert.deepEqual(ids(drawTextbook(answered, () => 0.99)), firstDraw)
+
+  let seed = 17
+  const seededRandom = () => {
+    seed = (seed * 48271) % 2147483647
+    return seed / 2147483647
+  }
+  const seen = new Set()
+  for (let round = 0; round < 20; round++) {
+    const session = ids(drawTextbook(answered, seededRandom))
+    assert.equal(session.length, 30)
+    assert.equal(new Set(session).size, 30)
+    assert.notDeepEqual(session, firstDraw)
+    for (const id of session) seen.add(id)
+  }
+  assert.deepEqual(seen, eligible)
+})
+
+test('original covers every question, taking every unseen question before repeats', () => {
+  const total = 340
+  let data = empty
+  const seen = new Set()
+  const other = fromSource(official)[0]
+  const [first] = fromSource(original)
+  const foreign = { ...first, id: 'some-other-qualification', qualificationId: 'color-2' }
+  const bank = [...questions, first, foreign]
+  assert.deepEqual({ ...marketingCycleProgress(bank, data, original) }, { total, answered: 0, weak: 0 })
+
+  while (seen.size < total) {
+    const session = createMarketingStudyCycle(bank, data, { sourceId: original })
+    assert.equal(session.length, 30)
+    assert.equal(new Set(ids(session)).size, 30)
+    assert.ok(session.every((question) => question.sourceId === original && question.qualificationId === 'marketing'))
+    const priorityCount = Math.min(30, total - seen.size)
+    assert.ok(session.slice(0, priorityCount).every(({ id }) => !seen.has(id)))
+    assert.ok(session.slice(priorityCount).every(({ id }) => seen.has(id)))
+    for (const question of session) {
+      data = store.recordAnswer(data, question.id, question.correctIndex, true)
+      seen.add(question.id)
     }
+  }
 
-    assert.deepEqual(seen, new Set(ids(fromSource(sourceId))))
-    assert.equal(store.getRecord(data, other.id).attempts, 0)
-    assert.deepEqual(progress(data, sourceId), { total, answered: total, weak: 0 })
-    if (sourceId === official) {
-      const nonFourChoice = fromSource(official).filter(({ choices }) => choices.length !== 4)
-      assert.equal(nonFourChoice.length, 11)
-      assert.ok(nonFourChoice.every(({ id }) => seen.has(id)))
-    }
-  })
-}
+  assert.deepEqual(seen, new Set(ids(fromSource(original))))
+  assert.equal(store.getRecord(data, other.id).attempts, 0)
+  assert.deepEqual(progress(data, original), { total, answered: total, weak: 0 })
+})
 
-test('coverage following the first pass orders by fewer answers and then older last answer', () => {
-  const [more, newer, older, equallyOld, unknown] = fromSource(official)
-  const records = Object.fromEntries(fromSource(official).map(({ id }) => [id, record(6, 0)]))
+test('original coverage following the first pass orders by fewer answers and then older last answer', () => {
+  const [more, newer, older, equallyOld, unknown] = fromSource(original)
+  const records = Object.fromEntries(fromSource(original).map(({ id }) => [id, record(6, 0)]))
   Object.assign(records, {
     [more.id]: record(2, 0, { lastAnsweredAt: '2026-01-01T00:00:00Z' }),
     [newer.id]: record(1, 0),
@@ -60,7 +86,7 @@ test('coverage following the first pass orders by fewer answers and then older l
     [equallyOld.id]: record(1, 0, { lastAnsweredAt: '2026-11-10T00:00:00Z' }),
     [unknown.id]: record(1, 0, { lastAnsweredAt: null }),
   })
-  assert.deepEqual(ids(draw({ ...empty, records }, official).slice(0, 5)),
+  assert.deepEqual(ids(draw({ ...empty, records }, original).slice(0, 5)),
     [unknown.id, older.id, equallyOld.id, newer.id, more.id])
 })
 

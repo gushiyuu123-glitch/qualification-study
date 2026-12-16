@@ -4,7 +4,7 @@ const cycles = [
   {
     sourceId: 'official-workbook',
     title: '教科書を周回',
-    description: '公式問題集を優先して網羅',
+    description: '公式問題集から毎回ランダムに30問',
     weakTitle: '教科書 苦手周回',
     weakDescription: '公式問題集の間違いやすい問題を集中復習',
   },
