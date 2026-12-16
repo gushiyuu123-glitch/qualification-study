@@ -45,15 +45,20 @@ export function loadStudyData() {
 }
 
 export function saveStudyData(data) {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined') return false
 
-  window.localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      ...data,
-      updatedAt: new Date().toISOString(),
-    }),
-  )
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...data,
+        updatedAt: new Date().toISOString(),
+      }),
+    )
+    return true
+  } catch {
+    return false
+  }
 }
 
 function emptyRecord() {
@@ -175,14 +180,20 @@ function isAuxiliaryStorageKey(key) {
 function collectAuxiliaryStorage() {
   if (typeof window === 'undefined') return {}
 
-  const snapshot = {}
-  for (let index = 0; index < window.localStorage.length; index += 1) {
-    const key = window.localStorage.key(index)
-    if (!key || !isAuxiliaryStorageKey(key)) continue
-    const value = window.localStorage.getItem(key)
-    if (value !== null) snapshot[key] = value
+  try {
+    const storage = window.localStorage
+    const snapshot = {}
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index)
+      if (!key || !isAuxiliaryStorageKey(key)) continue
+      const value = storage.getItem(key)
+      if (value !== null) snapshot[key] = value
+    }
+    return snapshot
+  } catch {
+    // An unavailable snapshot must not clear auxiliary records on import.
+    return null
   }
-  return snapshot
 }
 
 function restoreAuxiliaryStorage(snapshot) {
