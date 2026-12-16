@@ -91,6 +91,7 @@ function App() {
         : questions,
     [selectedId],
   )
+  const webDesignPreparing = selectedId === 'web-design' && selectedQuestions.length === 0
 
   const selectedStats = useMemo(
     () => summarizeStudyData(studyData, selectedQuestions),
@@ -351,6 +352,7 @@ function App() {
         {view === views.qualification && selectedQualification && (
           <QualificationView
             qualification={selectedQualification}
+            webDesignPreparing={webDesignPreparing}
             questions={selectedQuestions}
             stats={selectedStats}
             studyData={studyData}
@@ -443,7 +445,7 @@ function App() {
         )}
       </main>
 
-      {view !== views.home && (
+      {view !== views.home && !webDesignPreparing && (
         <nav className="bottom-nav" aria-label="メインナビゲーション">
           <button type="button" onClick={goHome}>
             <span aria-hidden="true">⌂</span>
@@ -538,6 +540,7 @@ function HomeView({ onSelect }) {
 
 function QualificationView({
   qualification,
+  webDesignPreparing,
   questions: qualificationQuestions,
   stats,
   studyData,
@@ -555,17 +558,33 @@ function QualificationView({
     return <div className="color2-reference-host" />
   }
 
+  const overview = (
+    <section className="qualification-hero">
+      <p className="eyebrow">{qualification.code}</p>
+      <h1>{qualification.name}</h1>
+      <p>{qualification.note}</p>
+    </section>
+  )
+
+  if (webDesignPreparing) {
+    return (
+      <div className="screen">
+        {overview}
+        <p className="quiet-copy">QUALIFYの教材は準備中です。</p>
+        <a className="secondary-action" href="https://www.webdesign.gr.jp/summery/schedule/">
+          公式の試験日程・会場を確認<span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    )
+  }
+
   const mistakes = qualificationQuestions.filter(
     (question) => getRecord(studyData, question.id).wrong > 0,
   ).length
 
   return (
     <div className="screen">
-      <section className="qualification-hero">
-        <p className="eyebrow">{qualification.code}</p>
-        <h1>{qualification.name}</h1>
-        <p>{qualification.note}</p>
-      </section>
+      {overview}
 
       {qualification.id === 'marketing' ? (
         <div className="marketing-practice-actions">
@@ -620,7 +639,7 @@ function QualificationView({
           <span>要注意</span>
         </button>
         <button type="button" onClick={onOpenRecords}>
-          <strong>{stats.accuracy ?? '—'}%</strong>
+          <strong>{stats.accuracy ?? '—'}{stats.accuracy !== null && '%'}</strong>
           <span>正答率</span>
         </button>
       </section>
