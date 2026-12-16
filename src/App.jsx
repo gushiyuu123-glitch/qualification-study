@@ -68,6 +68,7 @@ function App() {
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [sessionResults, setSessionResults] = useState([])
   const [notice, setNotice] = useState('')
+  const [storageUnavailable, setStorageUnavailable] = useState(false)
 
   const selectedQualification = useMemo(
     () => getQualification(selectedId),
@@ -97,7 +98,12 @@ function App() {
   )
 
   useEffect(() => {
-    saveStudyData(studyData)
+    const saved = saveStudyData(studyData)
+    let active = true
+    queueMicrotask(() => {
+      if (active) setStorageUnavailable(!saved)
+    })
+    return () => { active = false }
   }, [studyData])
 
   useEffect(() => {
@@ -113,7 +119,7 @@ function App() {
   }, [notice])
 
   const scrollTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }
 
   const goHome = () => {
@@ -303,8 +309,12 @@ function App() {
     )
     if (!accepted) return
 
-    setStudyData(clearStudyData())
-    setNotice('学習データを初期化しました')
+    try {
+      setStudyData(clearStudyData())
+      setNotice('学習データを初期化しました')
+    } catch {
+      setNotice('端末の学習データを初期化できませんでした。')
+    }
   }
 
   const showMockTimer = view === views.mockExam && mock.active
@@ -327,6 +337,12 @@ function App() {
             ? <MockExamTimer seconds={mock.seconds} />
             : <span className="private-label">PRIVATE</span>}
         </header>
+      )}
+
+      {storageUnavailable && (
+        <p className="storage-notice" role="status">
+          端末に学習データを保存できません。このタブの共通問題の回答は、マーケティング検定3級の「記録」から書き出せます。
+        </p>
       )}
 
       <main className="main-content">
@@ -373,6 +389,7 @@ function App() {
             currentQuestion={currentQuestion}
             selectedAnswer={selectedAnswer}
             sessionResults={sessionResults}
+            storageUnavailable={storageUnavailable}
             studyCycle={studyCycle}
             onRepeatCycle={() => startStudyCycle(studyCycle)}
             onStart={startQuiz}
@@ -418,6 +435,7 @@ function App() {
             qualification={selectedQualification}
             studyData={studyData}
             questions={selectedQuestions}
+            storageUnavailable={storageUnavailable}
             onExport={() => exportStudyData(studyData)}
             onImport={handleImport}
             onReset={handleReset}
@@ -433,6 +451,7 @@ function App() {
           </button>
           <button
             className={view === views.quiz ? 'is-active' : ''}
+            aria-current={view === views.quiz ? 'page' : undefined}
             type="button"
             onClick={() => openQuizSetup()}
             disabled={!selectedQualification}
@@ -442,6 +461,7 @@ function App() {
           </button>
           <button
             className={view === views.weakness ? 'is-active' : ''}
+            aria-current={view === views.weakness ? 'page' : undefined}
             type="button"
             onClick={openWeakness}
           >
@@ -450,6 +470,7 @@ function App() {
           </button>
           <button
             className={view === views.records ? 'is-active' : ''}
+            aria-current={view === views.records ? 'page' : undefined}
             type="button"
             onClick={openRecords}
           >
@@ -730,6 +751,7 @@ function QuizView({
   currentQuestion,
   selectedAnswer,
   sessionResults,
+  storageUnavailable,
   studyCycle,
   onRepeatCycle,
   onStart,
@@ -740,6 +762,19 @@ function QuizView({
   onBackToSetup,
   onBackToQualification,
 }) {
+  const headingRef = useRef(null)
+  const feedbackRef = useRef(null)
+  const questionId = currentQuestion?.id
+
+  useEffect(() => {
+    if (phase === 'active' && selectedAnswer !== null) {
+      feedbackRef.current?.focus({ preventScroll: true })
+      feedbackRef.current?.scrollIntoView({ block: 'nearest' })
+    } else {
+      headingRef.current?.focus({ preventScroll: true })
+    }
+  }, [phase, index, questionId, selectedAnswer])
+
   if (phase === 'setup') {
     return (
       <QuizSetup
@@ -748,6 +783,7 @@ function QuizView({
         setConfig={setConfig}
         studyData={studyData}
         onStart={onStart}
+        headingRef={headingRef}
       />
     )
   }
@@ -757,7 +793,7 @@ function QuizView({
       <div className="screen">
         <section className="page-title">
           <p className="eyebrow">{qualification.name}</p>
-          <h1>該当問題なし</h1>
+          <h1 ref={headingRef} tabIndex={-1}>該当問題なし</h1>
           <p>{studyCycle?.weakOnly ? 'この教材で間違えた問題はまだありません。' : '現在の条件では出題できる問題がありません。'}</p>
         </section>
         <button className="primary-action" type="button" onClick={studyCycle ? onBackToQualification : onBackToSetup}>
@@ -779,8 +815,8 @@ function QuizView({
       <div className="screen">
         <section className="page-title">
           <p className="eyebrow">{studyCycle?.title ?? qualification.name}</p>
-          <h1>{studyCycle ? '周回を完了' : '完了。'}</h1>
-          <p>{studyCycle ? '今回の結果を学習履歴に保存しました。' : '今回の結果は自動で学習データへ保存されました。'}</p>
+          <h1 ref={headingRef} tabIndex={-1}>{studyCycle ? '周回を完了' : '完了。'}</h1>
+          <p>{storageUnavailable ? '今回の結果はこのタブで確認できます。' : '今回の結果を学習履歴に保存しました。'}</p>
         </section>
 
         <section className={studyCycle ? 'result-summary daily-summary' : 'result-summary'}>
@@ -836,6 +872,7 @@ function QuizView({
         total={session.length}
         selectedAnswer={selectedAnswer}
         onAnswer={onAnswer}
+        headingRef={headingRef}
         feedback
       />
 
@@ -846,7 +883,7 @@ function QuizView({
           <div className="answer-heading">
             <div>
               <span>{isCorrect ? 'CORRECT' : 'WRONG'}</span>
-              <strong>{isCorrect ? '正解' : '不正解'}</strong>
+              <strong ref={feedbackRef} tabIndex={-1}>{isCorrect ? '正解' : '不正解'}</strong>
             </div>
             <button
               className={record.flagged ? 'is-flagged' : ''}
@@ -902,6 +939,7 @@ function QuizSetup({
   setConfig,
   studyData,
   onStart,
+  headingRef,
 }) {
   const qualificationQuestions = questions.filter(
     (question) => question.qualificationId === qualification.id,
@@ -936,8 +974,7 @@ function QuizSetup({
     <div className="screen">
       <section className="page-title">
         <p className="eyebrow">{qualification.name}</p>
-        <h1>出題条件</h1>
-        <p>範囲を選び、1・2・3・4のタップ形式で練習します。</p>
+        <h1 ref={headingRef} tabIndex={-1}>出題条件</h1>
       </section>
 
       <section className="setup-group">
@@ -1104,6 +1141,7 @@ function RecordsView({
   qualification,
   studyData,
   questions: selectedQuestions,
+  storageUnavailable,
   onExport,
   onImport,
   onReset,
@@ -1193,7 +1231,9 @@ function RecordsView({
           <span>LOCAL DATA</span>
         </div>
         <p className="quiet-copy">
-          学習履歴はこの端末内に保存されます。定期的にJSONで退避できます。
+          {storageUnavailable
+            ? 'タブを閉じる前に、このタブの学習履歴を書き出してください。'
+            : '学習履歴はこの端末内に保存されます。定期的にJSONで退避できます。'}
         </p>
         <div className="data-actions">
           <button type="button" onClick={onExport}>
