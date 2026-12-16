@@ -1,3 +1,4 @@
+import { shuffle } from './quizEngine.js'
 import { getRecord } from './studyStore.js'
 
 const maxQuestions = 30
@@ -33,8 +34,13 @@ function weakness(record) {
     + (record.flagged ? 1 : 0)
 }
 
-export function createMarketingStudyCycle(questions, data, { sourceId, weakOnly }) {
-  const entries = sourceQuestions(questions, sourceId).map((question) => ({
+export function createMarketingStudyCycle(questions, data, { sourceId, weakOnly }, random = Math.random) {
+  const bank = sourceQuestions(questions, sourceId)
+  if (sourceId === 'official-workbook' && !weakOnly) {
+    return shuffle(bank, random).slice(0, maxQuestions)
+  }
+
+  const entries = bank.map((question) => ({
     question,
     record: getRecord(data, question.id),
   }))
